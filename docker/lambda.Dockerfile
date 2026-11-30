@@ -1,6 +1,6 @@
 # uv is pulled in as a named stage (not `COPY --from=<image>`) so Dependabot,
 # which only reads FROM lines, keeps it updated.
-FROM ghcr.io/astral-sh/uv:0.13.8 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
 
 FROM public.ecr.aws/lambda/python:3.15 AS builder
 
