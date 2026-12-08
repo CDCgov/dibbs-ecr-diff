@@ -18,7 +18,7 @@ DYNAMODB_TABLE = os.environ.get("DYNAMODB_TABLE")
 if not DYNAMODB_TABLE:
     raise InfraError("DYNAMODB_TABLE must be set")
 
-dynamodb: "DynamoDBServiceResource" = boto3.resource("dynamodb")
+dynamodb: DynamoDBServiceResource = boto3.resource("dynamodb")
 db = dynamodb.Table(DYNAMODB_TABLE)
 
 

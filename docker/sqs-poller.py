@@ -47,7 +47,7 @@ while True:
         if completed.get("READY") or completed.get("ready"):
             print("localstack ready for requests")
             break
-    except (httpx.HTTPError, ValueError):
+    except httpx.HTTPError, ValueError:
         pass
 
     print("waiting for localstack...", flush=True)
