@@ -2,6 +2,8 @@
 
 from uuid import UUID
 
+from dibbs_ecr.cda import HL7_NAMESPACE
+
 # Reserved rule identity used when an unmatched change is actionable under an
 # IGNORE_LIST configuration.
 DEFAULT_ACTIONABLE_RULE_ID = UUID("b3bdf60f-e22a-4467-8e1d-c8d4df7c8df0")
@@ -36,7 +38,7 @@ WEAK_KEY_ATTRS = ("classCode", "typeCode", "use")
 # ---------------------------------------------------------------------------
 
 # HL7 namespace used throughout CDA/eICR documents
-HL7_NS = "urn:hl7-org:v3"
+HL7_NS = HL7_NAMESPACE
 HL7_PREFIX = "hl7"
 
 # SDTC extension namespace used in CDA/eICR documents.

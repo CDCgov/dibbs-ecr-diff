@@ -9,9 +9,9 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from dibbs_ecr.cda import HL7_NAMESPACE
 from lxml import etree
 
-HL7_NAMESPACE = "urn:hl7-org:v3"
 INPUT_PREFIX = "DIDInput/"
 COMPLETE_PREFIX = "DIDCompleteV2/"
 

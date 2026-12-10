@@ -3,7 +3,7 @@ name = "dibbs-ecr-diff"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = []
 
 [dependency-groups]
@@ -25,6 +25,7 @@ members = ["packages/*"]
 
 [tool.uv.sources]
 core = { workspace = true }
+dibbs-ecr = { git = "https://github.com/CDCgov/dibbs-ecr-refiner.git", tag = "dibbs-ecr-v0.1.0", subdirectory = "refiner/packages/dibbs-ecr" }
 
 [tool.ty.src]
 include = [

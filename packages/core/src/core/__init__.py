@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterable
 from uuid import UUID
 
+from dibbs_ecr.vocab import LOINC_OID
 from lxml import etree
 from lxml.etree import ElementTree
 
@@ -30,7 +31,7 @@ from .performance import measure_time
 # Maps XML nodes matched by configured XPaths to all their rules.
 type RuleMatchCache = dict[etree._Element, list[Rule]]
 
-_LOINC_CODE_SYSTEM_OID = "2.16.840.1.113883.6.1"
+_LOINC_CODE_SYSTEM_OID = LOINC_OID
 _LOINC_CODE_PATTERN = re.compile(r"\d{1,8}-\d")
 
 

@@ -9,8 +9,13 @@ WORKDIR ${LAMBDA_TASK_ROOT}
 # copy uv binary from uv image
 COPY --from=uv /uv /bin/uv
 
+# install git to pull dibbs-ecr package
+RUN dnf install -y git && dnf clean all
+
 # copy dependency manifests
 COPY uv.lock pyproject.toml ./
+COPY packages/core/pyproject.toml ./packages/core/pyproject.toml
+COPY packages/did_lambda/pyproject.toml ./packages/did_lambda/pyproject.toml
 
 # Install third-party dependencies for `core` and `lambda` packages
 RUN uv export \
@@ -21,7 +26,7 @@ RUN uv export \
     --no-dev \
     --no-editable \
     --output-file requirements.txt && \
-    pip install --no-cache-dir -r requirements.txt --target "${LAMBDA_TASK_ROOT}"
+    uv pip install --system --no-cache-dir -r requirements.txt --target "${LAMBDA_TASK_ROOT}"
 
 FROM public.ecr.aws/lambda/python:3.15
 
