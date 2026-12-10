@@ -1,5 +1,7 @@
 """S3 operations for the Difference in Docs Lambda."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import boto3
