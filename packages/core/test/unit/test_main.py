@@ -1,6 +1,6 @@
 import json
 
-from helpers import HL7_NS
+from helpers import HL7_NAMESPACE
 
 
 def test_cli_did_change_ignores_document_version_metadata(
@@ -15,7 +15,7 @@ def test_cli_did_change_ignores_document_version_metadata(
 
     before_path.write_text(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <id root="old-document-id"/>
           <setId root="same-document-series"/>
           <versionNumber value="1"/>
@@ -25,7 +25,7 @@ def test_cli_did_change_ignores_document_version_metadata(
     )
     after_path.write_text(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <id root="new-document-id"/>
           <setId root="same-document-series"/>
           <versionNumber value="2"/>

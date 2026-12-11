@@ -24,7 +24,7 @@ from core.cda.stable_key import (
     highest_ranked_stable_key,
     stable_key_candidates,
 )
-from helpers import HL7_NS, elem, observation
+from helpers import HL7_NAMESPACE, elem, observation
 
 
 @pytest.mark.parametrize(
@@ -67,23 +67,23 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
     [
         pytest.param(
             STABLE_KEY_RANKS.ID_ATTRIBUTE_RANK,
-            f'<observation xmlns="{HL7_NS}" ID="element-id"/>',
+            f'<observation xmlns="{HL7_NAMESPACE}" ID="element-id"/>',
             DirectIdAttributeKey(name="ID", value="element-id"),
         ),
         pytest.param(
             STABLE_KEY_RANKS.ROOT_EXTENSION_RANK,
-            f'<id xmlns="{HL7_NS}" root="root" extension="extension"/>',
+            f'<id xmlns="{HL7_NAMESPACE}" root="root" extension="extension"/>',
             RootExtensionKey(root="root", extension="extension"),
         ),
         pytest.param(
             STABLE_KEY_RANKS.CODE_RANK,
-            f'<code xmlns="{HL7_NS}" code="code" codeSystem="system"/>',
+            f'<code xmlns="{HL7_NAMESPACE}" code="code" codeSystem="system"/>',
             CodeKey(code="code", code_system="system"),
         ),
         pytest.param(
             STABLE_KEY_RANKS.DIRECT_CHILD_ID_RANK,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <id root="child-id-a" extension="child-extension-a"/>
               <id root="child-id-b" extension="child-extension-b"/>
             </observation>
@@ -103,7 +103,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         ),
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_ID_ATTRIBUTE_RANK,
-            f'<entry xmlns="{HL7_NS}"><observation ID="statement-id"/></entry>',
+            f'<entry xmlns="{HL7_NAMESPACE}"><observation ID="statement-id"/></entry>',
             NestedClinicalStatementIdAttributeKey(
                 name="ID",
                 value="statement-id",
@@ -112,7 +112,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_ID_RANK,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <id root="statement-id-a" extension="statement-extension-a"/>
                 <id root="statement-id-b" extension="statement-extension-b"/>
@@ -135,7 +135,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.DIRECT_CHILD_CODE_RANK,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <code code="child-code-a" codeSystem="system"/>
               <code code="child-code-b" codeSystem="system"/>
             </observation>
@@ -150,7 +150,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_CODE_RANK,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <code code="statement-code-a" codeSystem="system"/>
                 <code code="statement-code-b" codeSystem="system"/>
@@ -167,7 +167,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.SECTION_ID_RANK,
             f"""
-            <component xmlns="{HL7_NS}">
+            <component xmlns="{HL7_NAMESPACE}">
               <section>
                 <id root="section-id-a" extension="section-extension-a"/>
                 <section>
@@ -192,7 +192,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.DIRECT_CHILD_TEMPLATE_ID_RANK,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <templateId root="child-template-a" extension="child-template-extension-a"/>
               <templateId root="child-template-b" extension="child-template-extension-b"/>
             </observation>
@@ -213,7 +213,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.SECTION_TEMPLATE_ID_RANK,
             f"""
-            <component xmlns="{HL7_NS}">
+            <component xmlns="{HL7_NAMESPACE}">
               <section>
                 <templateId root="section-template-a" extension="section-template-extension-a"/>
                 <section>
@@ -238,7 +238,7 @@ def test_stable_key_candidates_has_entry_for_every_rank_for_element():
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_TEMPLATE_ID_RANK,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <templateId root="statement-template-a" extension="statement-template-extension-a"/>
                 <templateId root="statement-template-b" extension="statement-template-extension-b"/>
@@ -274,13 +274,13 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.DIRECT_CHILD_ID_RANK,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <id root="id-b" extension="2"/>
               <id root="id-a" extension="1"/>
             </observation>
             """,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <id root="id-a" extension="1"/>
               <id root="id-b" extension="2"/>
             </observation>
@@ -296,13 +296,13 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.DIRECT_CHILD_CODE_RANK,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <code code="code-b" codeSystem="system"/>
               <code code="code-a" codeSystem="system"/>
             </observation>
             """,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <code code="code-a" codeSystem="system"/>
               <code code="code-b" codeSystem="system"/>
             </observation>
@@ -318,13 +318,13 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.DIRECT_CHILD_TEMPLATE_ID_RANK,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <templateId root="template-b" extension="2"/>
               <templateId root="template-a" extension="1"/>
             </observation>
             """,
             f"""
-            <observation xmlns="{HL7_NS}">
+            <observation xmlns="{HL7_NAMESPACE}">
               <templateId root="template-a" extension="1"/>
               <templateId root="template-b" extension="2"/>
             </observation>
@@ -340,13 +340,13 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.SECTION_ID_RANK,
             f"""
-            <component xmlns="{HL7_NS}">
+            <component xmlns="{HL7_NAMESPACE}">
               <section><id root="section-b" extension="2"/></section>
               <section><id root="section-a" extension="1"/></section>
             </component>
             """,
             f"""
-            <component xmlns="{HL7_NS}">
+            <component xmlns="{HL7_NAMESPACE}">
               <section><id root="section-a" extension="1"/></section>
               <section><id root="section-b" extension="2"/></section>
             </component>
@@ -362,13 +362,13 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.SECTION_TEMPLATE_ID_RANK,
             f"""
-            <component xmlns="{HL7_NS}">
+            <component xmlns="{HL7_NAMESPACE}">
               <section><templateId root="template-b" extension="2"/></section>
               <section><templateId root="template-a" extension="1"/></section>
             </component>
             """,
             f"""
-            <component xmlns="{HL7_NS}">
+            <component xmlns="{HL7_NAMESPACE}">
               <section><templateId root="template-a" extension="1"/></section>
               <section><templateId root="template-b" extension="2"/></section>
             </component>
@@ -384,7 +384,7 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_ID_RANK,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <id root="statement-b" extension="2"/>
                 <id root="statement-a" extension="1"/>
@@ -392,7 +392,7 @@ def test_stable_key_candidates_returns_expected_values(
             </entry>
             """,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <id root="statement-a" extension="1"/>
                 <id root="statement-b" extension="2"/>
@@ -410,7 +410,7 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_CODE_RANK,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <code code="code-b" codeSystem="system"/>
                 <code code="code-a" codeSystem="system"/>
@@ -418,7 +418,7 @@ def test_stable_key_candidates_returns_expected_values(
             </entry>
             """,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <code code="code-a" codeSystem="system"/>
                 <code code="code-b" codeSystem="system"/>
@@ -436,7 +436,7 @@ def test_stable_key_candidates_returns_expected_values(
         pytest.param(
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_TEMPLATE_ID_RANK,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <templateId root="template-b" extension="2"/>
                 <templateId root="template-a" extension="1"/>
@@ -444,7 +444,7 @@ def test_stable_key_candidates_returns_expected_values(
             </entry>
             """,
             f"""
-            <entry xmlns="{HL7_NS}">
+            <entry xmlns="{HL7_NAMESPACE}">
               <observation>
                 <templateId root="template-a" extension="1"/>
                 <templateId root="template-b" extension="2"/>
@@ -518,7 +518,7 @@ def test_too_many_nested_section_template_keys_do_not_create_partial_key():
     )
     component = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           {sections}
         </component>
         """
@@ -533,7 +533,7 @@ def test_too_many_nested_section_root_extensions_do_not_create_partial_key():
     )
     component = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           {sections}
         </component>
         """
@@ -544,9 +544,9 @@ def test_too_many_nested_section_root_extensions_do_not_create_partial_key():
 
 def test_direct_code_key_requires_code_system():
     code_with_system = elem(
-        f"""<code xmlns="{HL7_NS}" code="123" codeSystem="test-system"/>"""
+        f"""<code xmlns="{HL7_NAMESPACE}" code="123" codeSystem="test-system"/>"""
     )
-    code_without_system = elem(f"""<code xmlns="{HL7_NS}" code="123"/>""")
+    code_without_system = elem(f"""<code xmlns="{HL7_NAMESPACE}" code="123"/>""")
 
     assert highest_ranked_stable_key(code_with_system) == CodeKey(
         code="123",
@@ -558,7 +558,7 @@ def test_direct_code_key_requires_code_system():
 def test_direct_code_key_only_applies_to_code_elements():
     coded_value_element = elem(
         f"""
-        <administrativeGenderCode xmlns="{HL7_NS}"
+        <administrativeGenderCode xmlns="{HL7_NAMESPACE}"
                                   code="M"
                                   codeSystem="2.16.840.1.113883.5.1"/>
         """
@@ -569,11 +569,11 @@ def test_direct_code_key_only_applies_to_code_elements():
 
 def test_tags_having_root_extension_keys_use_root_extension_fields_as_key():
     id_element = elem(
-        f"""<id xmlns="{HL7_NS}" root="document-id-root" extension="document-id-ext"/>"""
+        f"""<id xmlns="{HL7_NAMESPACE}" root="document-id-root" extension="document-id-ext"/>"""
     )
-    set_id_element = elem(f"""<setId xmlns="{HL7_NS}" root="set-id-root"/>""")
+    set_id_element = elem(f"""<setId xmlns="{HL7_NAMESPACE}" root="set-id-root"/>""")
     template_id_element = elem(
-        f"""<templateId xmlns="{HL7_NS}" root="template-id-root" extension="template-id-ext"/>"""
+        f"""<templateId xmlns="{HL7_NAMESPACE}" root="template-id-root" extension="template-id-ext"/>"""
     )
 
     assert highest_ranked_stable_key(id_element) == RootExtensionKey(
@@ -608,7 +608,7 @@ def test_stable_key_does_not_use_wrapper_with_multiple_direct_statements(
 ):
     entry = elem(
         f"""
-        <{wrapper_local_name} xmlns="{HL7_NS}">
+        <{wrapper_local_name} xmlns="{HL7_NAMESPACE}">
           <observation classCode="OBS" moodCode="EVN">
             <id root="first"/>
           </observation>
@@ -631,7 +631,7 @@ def test_clinical_statement_uses_its_own_child_ids_for_key_derivation(
 ):
     clinical_statement = elem(
         f"""
-        <{clinical_statement_local_name} xmlns="{HL7_NS}">
+        <{clinical_statement_local_name} xmlns="{HL7_NAMESPACE}">
           <id root="statement-id"/>
           <component>
             <observation>

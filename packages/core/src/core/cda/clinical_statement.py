@@ -2,7 +2,7 @@
 
 from lxml import etree
 
-from core.constants import HL7_NS
+from core.constants import HL7_NAMESPACE
 from core.xml_utils import hl7_clark_tag
 
 CDA_CLINICAL_STATEMENT_LOCAL_NAMES = frozenset(
@@ -44,7 +44,8 @@ def _is_hl7_element_with_local_name(
 
     qualified_name = etree.QName(element.tag)
     return (
-        qualified_name.namespace == HL7_NS and qualified_name.localname in local_names
+        qualified_name.namespace == HL7_NAMESPACE
+        and qualified_name.localname in local_names
     )
 
 

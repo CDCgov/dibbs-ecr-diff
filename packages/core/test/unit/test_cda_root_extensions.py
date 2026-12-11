@@ -6,15 +6,15 @@ from core.cda.root_extensions import (
     root_extension_from_element,
 )
 from core.cda.tags import ID_TAG, TEMPLATE_ID_TAG
-from helpers import HL7_NS, elem, observation
+from helpers import HL7_NAMESPACE, elem, observation
 
 
 def test_root_extension_from_element_returns_root_and_normalized_extension():
     id_element = elem(
-        f"""<id xmlns="{HL7_NS}" root="root-value" extension="extension-value"/>"""
+        f"""<id xmlns="{HL7_NAMESPACE}" root="root-value" extension="extension-value"/>"""
     )
-    set_id_element = elem(f"""<setId xmlns="{HL7_NS}" root="set-id-root"/>""")
-    missing_root = elem(f"""<id xmlns="{HL7_NS}" extension="missing-root"/>""")
+    set_id_element = elem(f"""<setId xmlns="{HL7_NAMESPACE}" root="set-id-root"/>""")
+    missing_root = elem(f"""<id xmlns="{HL7_NAMESPACE}" extension="missing-root"/>""")
 
     assert root_extension_from_element(id_element) == RootExtension(
         root="root-value",
@@ -52,7 +52,7 @@ def test_nested_section_root_extensions_for_tag_keeps_complete_set_at_limit():
     )
     component = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           {sections}
         </component>
         """
@@ -74,7 +74,7 @@ def test_nested_section_root_extensions_for_tag_returns_no_key_above_limit():
     )
     component = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           {sections}
         </component>
         """

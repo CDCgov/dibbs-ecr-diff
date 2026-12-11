@@ -19,7 +19,7 @@ from core.constants import (
 )
 from core.models import Change, ChangeType, DiffMode, Document, Rule
 from core.paths import structural_xpath
-from helpers import HL7_NS, SECTION_LOINC_CODE_CASES, elem, find_one
+from helpers import HL7_NAMESPACE, SECTION_LOINC_CODE_CASES, elem, find_one
 from lxml import etree
 from pydantic import ValidationError
 
@@ -68,7 +68,7 @@ def assert_change(
 def test_get_document_metadata_extracts_document_id_and_version_number():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <id root="document-id"/>
           <versionNumber value="7"/>
           <component>
@@ -89,7 +89,7 @@ def test_get_document_metadata_extracts_document_id_and_version_number():
 
 
 def test_get_document_metadata_uses_empty_strings_for_missing_values():
-    root = elem(f'<ClinicalDocument xmlns="{HL7_NS}"/>')
+    root = elem(f'<ClinicalDocument xmlns="{HL7_NAMESPACE}"/>')
 
     metadata = _get_document_metadata(root)
 
@@ -113,7 +113,7 @@ def test_section_loinc_code_uses_only_nearest_enclosing_section(
 def test_all_change_types_capture_loinc_without_serializing_it() -> None:
     previous_root = elem(
         f"""
-        <section xmlns="{HL7_NS}">
+        <section xmlns="{HL7_NAMESPACE}">
           <code code="10160-0" codeSystem="2.16.840.1.113883.6.1"/>
           <observation ID="target" value="old"/>
         </section>
@@ -121,7 +121,7 @@ def test_all_change_types_capture_loinc_without_serializing_it() -> None:
     )
     current_root = elem(
         f"""
-        <section xmlns="{HL7_NS}">
+        <section xmlns="{HL7_NAMESPACE}">
           <code code="18776-5" codeSystem="2.16.840.1.113883.6.1"/>
           <observation ID="target" value="new"/>
         </section>
@@ -157,7 +157,7 @@ def test_all_change_types_capture_loinc_without_serializing_it() -> None:
 def test_process_additions_watch_list_emits_change_for_watched_descendant():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section>
               <observation ID="watched-observation"/>
@@ -191,7 +191,7 @@ def test_process_additions_watch_list_emits_change_for_watched_descendant():
 def test_process_additions_watch_list_uses_only_rules_applicable_to_additions():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component><observation ID="watched-addition"/></component>
         </ClinicalDocument>
         """
@@ -237,7 +237,7 @@ def test_process_additions_watch_list_uses_only_rules_applicable_to_additions():
 def test_process_additions_watch_list_emits_once_per_applicable_rule():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component><observation ID="watched-addition"/></component>
         </ClinicalDocument>
         """
@@ -286,7 +286,7 @@ def test_process_additions_watch_list_emits_once_per_applicable_rule():
 
 def test_process_additions_watch_list_retains_unmatched_change():
     root = elem(
-        f'<ClinicalDocument xmlns="{HL7_NS}"><component><observation/></component></ClinicalDocument>'
+        f'<ClinicalDocument xmlns="{HL7_NAMESPACE}"><component><observation/></component></ClinicalDocument>'
     )
     added_observation = find_one(root, ".//hl7:observation")
 
@@ -310,7 +310,7 @@ def test_process_additions_watch_list_retains_unmatched_change():
 def test_process_additions_ignore_list_retains_direct_match_as_nonactionable():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation ID="ignored-addition"/>
           </component>
@@ -352,7 +352,7 @@ def test_process_additions_ignore_list_retains_direct_match_as_nonactionable():
 def test_process_additions_ignore_list_retains_ignored_descendant():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section ID="ignored-section">
               <observation ID="ignored-addition"/>
@@ -399,7 +399,7 @@ def test_process_additions_ignore_list_retains_ignored_descendant():
 def test_process_additions_ignore_list_treats_inapplicable_rule_as_unmatched():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation ID="included-addition"/>
           </component>
@@ -436,14 +436,14 @@ def test_process_additions_ignore_list_treats_inapplicable_rule_as_unmatched():
 def test_process_updates_watch_list_emits_change_for_direct_match():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component><section><observation ID="result" value="old"/></section></component>
         </ClinicalDocument>
         """
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component><section><observation ID="result" value="new"/></section></component>
         </ClinicalDocument>
         """
@@ -472,8 +472,8 @@ def test_process_updates_watch_list_emits_change_for_direct_match():
 
 
 def test_process_updates_watch_list_retains_unmatched_change():
-    before = elem(f'<observation xmlns="{HL7_NS}" value="old"/>')
-    after = elem(f'<observation xmlns="{HL7_NS}" value="new"/>')
+    before = elem(f'<observation xmlns="{HL7_NAMESPACE}" value="old"/>')
+    after = elem(f'<observation xmlns="{HL7_NAMESPACE}" value="new"/>')
 
     changes = _process_updates(
         updated=[(before, after)],
@@ -496,7 +496,7 @@ def test_process_updates_watch_list_retains_unmatched_change():
 def test_process_updates_ignore_list_retains_matches_as_nonactionable():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section ID="ignored-before"><observation ID="one" value="old"/></section>
             <section ID="ignored-after"><observation ID="two" value="old"/></section>
@@ -507,7 +507,7 @@ def test_process_updates_ignore_list_retains_matches_as_nonactionable():
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section ID="ignored-before"><observation ID="one" value="new"/></section>
             <section ID="ignored-after"><observation ID="two" value="new"/></section>
@@ -579,7 +579,7 @@ def test_process_updates_ignore_list_retains_matches_as_nonactionable():
 def test_process_deletions_watch_list_emits_change_for_watched_descendant():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section>
               <observation ID="watched-observation"/>
@@ -614,7 +614,7 @@ def test_process_deletions_watch_list_emits_change_for_watched_descendant():
 
 def test_process_deletions_watch_list_retains_unmatched_change():
     root = elem(
-        f'<ClinicalDocument xmlns="{HL7_NS}"><component><observation/></component></ClinicalDocument>'
+        f'<ClinicalDocument xmlns="{HL7_NAMESPACE}"><component><observation/></component></ClinicalDocument>'
     )
     deleted_observation = find_one(root, ".//hl7:observation")
 
@@ -640,7 +640,7 @@ def test_process_deletions_watch_list_retains_unmatched_change():
 def test_process_deletions_ignore_list_retains_ignored_ancestry():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section ID="ignored-section">
               <observation ID="ignored-deletion"/>
@@ -700,7 +700,7 @@ def test_process_deletions_ignore_list_retains_ignored_ancestry():
 def test_build_rule_match_cache_stores_rule_once_when_xpaths_overlap():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component><observation ID="watched-observation"/></component>
         </ClinicalDocument>
         """
@@ -726,7 +726,7 @@ def test_build_rule_match_cache_stores_rule_once_when_xpaths_overlap():
 def test_unique_rule_matches_keeps_one_match_per_rule():
     entry = elem(
         f"""
-        <entry xmlns="{HL7_NS}">
+        <entry xmlns="{HL7_NAMESPACE}">
           <observation>
             <id root="example"/>
           </observation>
@@ -772,7 +772,7 @@ def test_unique_rule_matches_keeps_one_match_per_rule():
 def test_unique_rule_matches_filters_by_change_type():
     entry = elem(
         f"""
-        <entry xmlns="{HL7_NS}">
+        <entry xmlns="{HL7_NAMESPACE}">
           <observation/>
         </entry>
         """

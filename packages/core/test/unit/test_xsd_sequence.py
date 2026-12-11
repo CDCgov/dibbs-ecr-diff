@@ -3,7 +3,7 @@ from core.cda.xsd_sequence import (
     KNOWN_CDA_LOCALNAME_SEQUENCES,
     insert_sequenced_child_of_parent,
 )
-from core.constants import HL7_NS
+from core.constants import HL7_NAMESPACE
 from core.xml_utils import hl7_clark_tag, localname
 from helpers import elem
 from lxml import etree
@@ -92,7 +92,7 @@ def test_insert_appends_after_equal_ranked_child():
     parent = _hl7_parent_with("act", "templateId", "id", "author")
     assert localname(parent[2]) == "author"
 
-    child = elem(f"<author xmlns='{HL7_NS}'/>")
+    child = elem(f"<author xmlns='{HL7_NAMESPACE}'/>")
     insert_sequenced_child_of_parent(parent, child)
     assert parent.index(child) == 3
     assert localname(parent[2]) == "author"

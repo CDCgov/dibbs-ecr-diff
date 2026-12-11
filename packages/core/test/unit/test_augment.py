@@ -18,7 +18,7 @@ from core.augment import (
     create_augmentation_run,
 )
 from core.cda.clinical_statement import CDA_CLINICAL_STATEMENT_TAGS
-from core.constants import HL7_NS, NAMESPACES
+from core.constants import HL7_NAMESPACE, NAMESPACES
 from core.models import Change, ChangeType, DiffOutput, Document
 from core.xml_utils import hl7_clark_tag
 from helpers import elem
@@ -1309,7 +1309,7 @@ def test_contains_diff_author_direct_child_true_with_matching_function_code():
 
 def _diff_author_override(override: dict[str, str]) -> str:
     author_xml = f"""
-    <author xmlns="{HL7_NS}">
+    <author xmlns="{HL7_NAMESPACE}">
         <functionCode code="{override.get("fc_code", "did-add-detected")}"
             codeSystem="{override.get("fc_code_system", "2.16.840.1.113883.10.20.15.2.7.1")}"
             codeSystemName="{override.get("fc_code_system_name", "eCRDataAugmentation")}"/>
@@ -1381,7 +1381,7 @@ def test_contains_diff_author_direct_child_false_when_missing_attributes(
 
 
 def test_contains_diff_author_direct_child_false_when_no_children():
-    xml = f'<root xmlns="{HL7_NS}"/>'
+    xml = f'<root xmlns="{HL7_NAMESPACE}"/>'
     assert (
         _contains_diff_author_direct_child_with_function_code(
             elem(xml), "did-add-detected"
@@ -1391,7 +1391,7 @@ def test_contains_diff_author_direct_child_false_when_no_children():
 
 
 def test_contains_diff_author_direct_child_false_when_no_author():
-    xml = f'<root xmlns="{HL7_NS}"><component><section/></component></root>'
+    xml = f'<root xmlns="{HL7_NAMESPACE}"><component><section/></component></root>'
     assert (
         _contains_diff_author_direct_child_with_function_code(
             elem(xml), "did-add-detected"
@@ -1404,7 +1404,7 @@ def test_contains_diff_author_direct_child_false_when_software_name_missing():
     # functionCode is valid, but assignedAuthoringDevice/softwareName is absent
     xml = f"""
         <root>
-            <author xmlns="{HL7_NS}">
+            <author xmlns="{HL7_NAMESPACE}">
                 <functionCode code="did-add-detected" codeSystem="2.16.840.1.113883.10.20.15.2.7.1" codeSystemName="eCRDataAugmentation"/>
                 <time value="20260728110219-0400"/>
                 <assignedAuthor>
@@ -1428,7 +1428,7 @@ def test_contains_diff_author_direct_child_false_when_function_code_missing():
     # softwareName is valid, but functionCode is absent
     xml = f"""
         <root>
-            <author xmlns="{HL7_NS}">
+            <author xmlns="{HL7_NAMESPACE}">
                 <time value="20260728110219-0400"/>
                 <assignedAuthor>
                     <id nullFlavor="NA"/>

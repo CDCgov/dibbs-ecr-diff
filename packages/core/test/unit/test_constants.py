@@ -2,7 +2,7 @@ from core import constants
 
 
 def test_namespace_constants_are_internally_consistent():
-    assert constants.NAMESPACES[constants.HL7_PREFIX] == constants.HL7_NS
+    assert constants.NAMESPACES[constants.HL7_PREFIX] == constants.HL7_NAMESPACE
     assert constants.NAMESPACES[constants.SDTC_PREFIX] == constants.SDTC_NS
     assert constants.NAMESPACES[constants.XSI_PREFIX] == constants.XSI_NS
 

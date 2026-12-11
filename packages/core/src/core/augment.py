@@ -16,7 +16,7 @@ from core.xml_utils import (
     hl7_clark_tag,
 )
 
-from .constants import HL7_NS, NAMESPACES
+from .constants import HL7_NAMESPACE, NAMESPACES
 
 # NOTE:
 # CONSTANTS
@@ -565,7 +565,7 @@ def _add_augmentation_author(
     The author is appended after any existing <author> elements per
     CDA R2 element ordering.
     """
-    ns = HL7_NS
+    ns = HL7_NAMESPACE
 
     author = _make_element("author")
 
@@ -678,7 +678,7 @@ def _build_related_document_for_input(original: _OriginalIdentity) -> _Element:
     is_original = not original.prior_related_documents
 
     related_doc = _make_element("relatedDocument", typeCode="XFRM")
-    parent_doc = etree.SubElement(related_doc, f"{{{HL7_NS}}}parentDocument")
+    parent_doc = etree.SubElement(related_doc, f"{{{HL7_NAMESPACE}}}parentDocument")
 
     # id — always present; every CDA document has one
     id_for_parent = deepcopy(original.id_element)
@@ -924,7 +924,7 @@ def _make_element(local_name: str, **attribs: str) -> _Element:
     inherit the document's default namespace declaration and serialise
     without a prefix.
     """
-    element = etree.Element(f"{{{HL7_NS}}}{local_name}")
+    element = etree.Element(f"{{{HL7_NAMESPACE}}}{local_name}")
     for key, value in attribs.items():
         element.set(key, value)
     return element
@@ -932,7 +932,7 @@ def _make_element(local_name: str, **attribs: str) -> _Element:
 
 def _add_null_flavor_child(parent: _Element, local_name: str) -> _Element:
     """Add a child element with nullFlavor="NA" (CONF:5573-6/9/10/47/48/49)."""
-    child = etree.SubElement(parent, f"{{{HL7_NS}}}{local_name}")
+    child = etree.SubElement(parent, f"{{{HL7_NAMESPACE}}}{local_name}")
     child.set("nullFlavor", "NA")
     return child
 

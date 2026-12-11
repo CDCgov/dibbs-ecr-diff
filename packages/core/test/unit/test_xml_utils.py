@@ -13,7 +13,7 @@ from core.cda.tags import CLINICAL_DOCUMENT_TAG
 from helpers import assert_xml_equal
 from lxml import etree
 
-HL7_NS = constants.HL7_NS
+HL7_NS = constants.HL7_NAMESPACE
 SDTC_NS = constants.SDTC_NS
 XSI_NS = constants.XSI_NS
 NAMESPACES = constants.NAMESPACES
@@ -101,7 +101,7 @@ def cda_document() -> etree._Element:
 
 
 def test_namespace_constants_are_internally_consistent() -> None:
-    assert constants.NAMESPACES[constants.HL7_PREFIX] == constants.HL7_NS
+    assert constants.NAMESPACES[constants.HL7_PREFIX] == constants.HL7_NAMESPACE
     assert constants.NAMESPACES[constants.SDTC_PREFIX] == constants.SDTC_NS
     assert constants.NAMESPACES[constants.XSI_PREFIX] == constants.XSI_NS
 

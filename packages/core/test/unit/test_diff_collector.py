@@ -17,13 +17,13 @@ from core.diff_collector import (
     collect_additions_updates_deletes,
 )
 from core.xml_utils import localname
-from helpers import HL7_NS, elem
+from helpers import HL7_NAMESPACE, elem
 
 
 def test_added_child_id_remains_visible_after_parent_overlap_match():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation>
               <id root="stable-id" extension="1"/>
@@ -34,7 +34,7 @@ def test_added_child_id_remains_visible_after_parent_overlap_match():
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation>
               <id root="stable-id" extension="1"/>
@@ -60,7 +60,7 @@ def test_added_child_id_remains_visible_after_parent_overlap_match():
 def test_added_template_id_remains_visible_after_parent_subset_match():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation>
               <templateId root="template-a"/>
@@ -71,7 +71,7 @@ def test_added_template_id_remains_visible_after_parent_subset_match():
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation>
               <templateId root="template-a"/>
@@ -97,7 +97,7 @@ def test_added_template_id_remains_visible_after_parent_subset_match():
 def test_added_section_remains_visible_after_nested_section_overlap_match():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section><id root="section-a"/></section>
             <section><id root="section-b"/></section>
@@ -107,7 +107,7 @@ def test_added_section_remains_visible_after_nested_section_overlap_match():
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section><id root="section-a"/></section>
             <section><id root="section-b"/></section>
@@ -137,7 +137,7 @@ def test_added_section_remains_visible_after_nested_section_overlap_match():
 def test_added_direct_statement_remains_visible_after_parent_statement_set_match():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <entry>
               <observation><id root="statement-a"/></observation>
@@ -153,7 +153,7 @@ def test_added_direct_statement_remains_visible_after_parent_statement_set_match
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <entry>
               <observation><id root="statement-x"/></observation>
@@ -190,7 +190,7 @@ def test_reordered_duplicate_template_id_entry_relationships_do_not_report_updat
     before_root = elem(
         f"""
         <ClinicalDocument
-            xmlns="{HL7_NS}"
+            xmlns="{HL7_NAMESPACE}"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
           <component>
             <section>
@@ -232,7 +232,7 @@ def test_reordered_duplicate_template_id_entry_relationships_do_not_report_updat
     after_root = elem(
         f"""
         <ClinicalDocument
-            xmlns="{HL7_NS}"
+            xmlns="{HL7_NAMESPACE}"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
           <component>
             <section>
@@ -286,7 +286,7 @@ def test_document_version_metadata_is_ignored_by_diff():
     before_root = elem(
         f"""
         <ClinicalDocument
-            xmlns="{HL7_NS}"
+            xmlns="{HL7_NAMESPACE}"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="old-schema">
           <id root="old-document-id"/>
@@ -299,7 +299,7 @@ def test_document_version_metadata_is_ignored_by_diff():
     after_root = elem(
         f"""
         <ClinicalDocument
-            xmlns="{HL7_NS}"
+            xmlns="{HL7_NAMESPACE}"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="new-schema">
           <id root="new-document-id"/>
@@ -331,7 +331,7 @@ def test_fingerprint_excluding_version_metadata_ignores_document_version_metadat
     before_root = elem(
         f"""
         <ClinicalDocument
-            xmlns="{HL7_NS}"
+            xmlns="{HL7_NAMESPACE}"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="old-schema">
           <id root="old-document-id"/>
@@ -350,7 +350,7 @@ def test_fingerprint_excluding_version_metadata_ignores_document_version_metadat
     after_root = elem(
         f"""
         <ClinicalDocument
-            xmlns="{HL7_NS}"
+            xmlns="{HL7_NAMESPACE}"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="new-schema">
           <id root="new-document-id"/>
@@ -380,7 +380,7 @@ def test_fingerprint_excluding_version_metadata_ignores_document_version_metadat
 def test_fingerprint_excluding_version_metadata_includes_nested_observation_id():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <id root="before-document-id"/>
           <versionNumber value="1"/>
           <component>
@@ -394,7 +394,7 @@ def test_fingerprint_excluding_version_metadata_includes_nested_observation_id()
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <id root="after-document-id"/>
           <versionNumber value="2"/>
           <component>
@@ -413,7 +413,7 @@ def test_fingerprint_excluding_version_metadata_includes_nested_observation_id()
 def test_clinical_statement_effective_time_is_not_ignored_by_diff():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <setId root="same-document-series"/>
           <component>
             <observation>
@@ -426,7 +426,7 @@ def test_clinical_statement_effective_time_is_not_ignored_by_diff():
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <setId root="same-document-series"/>
           <component>
             <observation>
@@ -453,7 +453,7 @@ def test_clinical_statement_effective_time_is_not_ignored_by_diff():
 def test_nested_updates_are_not_pruned_to_the_outermost_element():
     before_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation classCode="OBS" moodCode="EVN" negationInd="false">
               <id root="same-observation-id"/>
@@ -465,7 +465,7 @@ def test_nested_updates_are_not_pruned_to_the_outermost_element():
     )
     after_root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation classCode="OBS" moodCode="EVN" negationInd="true">
               <id root="same-observation-id"/>
