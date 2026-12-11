@@ -8,7 +8,7 @@ import json
 from lxml import etree
 
 from core.constants import (
-    HL7_NS,
+    HL7_NAMESPACE,
     HL7_PREFIX,
     NAMESPACES,
 )
@@ -97,7 +97,7 @@ def write_changes_json(
         "clinicalDocumentId": doc_id,
         "versionNumber": version_number,
         "didChange": bool(did_change),
-        "xPathNamespaceBinding": {HL7_PREFIX: HL7_NS},
+        "xPathNamespaceBinding": {HL7_PREFIX: HL7_NAMESPACE},
         "changes": [
             {"added": added_entries},
             {"updated": updated_entries},

@@ -12,7 +12,7 @@ from core.matching import (
     _unique_sibling_elements_by_key,
     match_children_ignore_order,
 )
-from helpers import HL7_NS, elem, observation
+from helpers import HL7_NAMESPACE, elem, observation
 
 
 def _stable_key_candidates_by_element(*element_groups):
@@ -37,7 +37,7 @@ def _entry_with_direct_statement_ids(
     )
     return elem(
         f"""
-        <entry xmlns="{HL7_NS}">
+        <entry xmlns="{HL7_NAMESPACE}">
           {observations}
         </entry>
         """
@@ -138,14 +138,14 @@ def test_matching_does_not_pair_many_to_one_template_id_subset():
 def test_matching_pairs_by_complete_nested_section_template_id_subset():
     before = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><templateId root="template-a"/></section>
         </component>
         """
     )
     after = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><templateId root="template-a"/></section>
           <section><templateId root="template-b"/></section>
         </component>
@@ -159,14 +159,14 @@ def test_matching_pairs_by_complete_nested_section_template_id_subset():
 def test_template_id_subset_matching_does_not_cross_stable_key_kinds():
     before = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <templateId root="template-a"/>
         </component>
         """
     )
     after = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><templateId root="template-a"/></section>
         </component>
         """
@@ -182,7 +182,7 @@ def test_template_id_subset_matching_does_not_cross_stable_key_kinds():
 def test_matching_pairs_by_complete_nested_statement_template_id_subset():
     before = elem(
         f"""
-        <entry xmlns="{HL7_NS}">
+        <entry xmlns="{HL7_NAMESPACE}">
           <observation classCode="OBS" moodCode="EVN">
             <templateId root="template-a"/>
           </observation>
@@ -191,7 +191,7 @@ def test_matching_pairs_by_complete_nested_statement_template_id_subset():
     )
     after = elem(
         f"""
-        <entry xmlns="{HL7_NS}">
+        <entry xmlns="{HL7_NAMESPACE}">
           <observation classCode="OBS" moodCode="EVN">
             <templateId root="template-a"/>
             <templateId root="template-b"/>
@@ -207,7 +207,7 @@ def test_matching_pairs_by_complete_nested_statement_template_id_subset():
 def test_matching_pairs_by_complete_nested_section_id_subset_when_section_is_added():
     before = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-a"/></section>
           <section><id root="section-b"/></section>
         </component>
@@ -215,7 +215,7 @@ def test_matching_pairs_by_complete_nested_section_id_subset_when_section_is_add
     )
     after = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-a"/></section>
           <section><id root="section-b"/></section>
           <section><id root="section-c"/></section>
@@ -230,7 +230,7 @@ def test_matching_pairs_by_complete_nested_section_id_subset_when_section_is_add
 def test_overlap_fallback_uses_section_ids_when_a_higher_ranked_key_changes():
     before = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <code code="old-code" codeSystem="test"/>
           <section><id root="section-a"/></section>
         </component>
@@ -238,7 +238,7 @@ def test_overlap_fallback_uses_section_ids_when_a_higher_ranked_key_changes():
     )
     after = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <code code="new-code" codeSystem="test"/>
           <section><id root="section-a"/></section>
           <section><id root="section-b"/></section>
@@ -280,7 +280,7 @@ def test_matching_pairs_by_complete_direct_statement_id_subset(statement_local_n
 def test_matching_does_not_pair_partial_nested_section_id_overlap():
     before = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-a"/></section>
           <section><id root="section-b"/></section>
         </component>
@@ -288,7 +288,7 @@ def test_matching_does_not_pair_partial_nested_section_id_overlap():
     )
     after = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-a"/></section>
           <section><id root="section-c"/></section>
         </component>
@@ -305,21 +305,21 @@ def test_matching_does_not_pair_partial_nested_section_id_overlap():
 def test_matching_does_not_pair_ambiguous_nested_section_id_overlap():
     before_first = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-a"/></section>
         </component>
         """
     )
     before_second = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-b"/></section>
         </component>
         """
     )
     after = elem(
         f"""
-        <component xmlns="{HL7_NS}">
+        <component xmlns="{HL7_NAMESPACE}">
           <section><id root="section-a"/></section>
           <section><id root="section-b"/></section>
         </component>
@@ -341,11 +341,11 @@ def test_matching_does_not_pair_ambiguous_nested_section_id_overlap():
 
 
 def test_matching_pairs_template_ids_independent_of_document_order():
-    before_first = elem(f'<section xmlns="{HL7_NS}"><id root="a"/></section>')
-    before_second = elem(f'<section xmlns="{HL7_NS}"><id root="b"/></section>')
+    before_first = elem(f'<section xmlns="{HL7_NAMESPACE}"><id root="a"/></section>')
+    before_second = elem(f'<section xmlns="{HL7_NAMESPACE}"><id root="b"/></section>')
 
-    after_first = elem(f'<section xmlns="{HL7_NS}"><id root="b"/></section>')
-    after_second = elem(f'<section xmlns="{HL7_NS}"><id root="a"/></section>')
+    after_first = elem(f'<section xmlns="{HL7_NAMESPACE}"><id root="b"/></section>')
+    after_second = elem(f'<section xmlns="{HL7_NAMESPACE}"><id root="a"/></section>')
 
     assert list(
         match_children_ignore_order(
@@ -359,10 +359,10 @@ def test_matching_pairs_template_ids_independent_of_document_order():
 
 
 def test_ranked_matching_uses_next_candidate_after_first_pass():
-    before_id = elem(f'<id xmlns="{HL7_NS}" ID="id-before"/>')
-    before_root = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
-    after_id = elem(f'<id xmlns="{HL7_NS}" ID="id-after"/>')
-    after_root = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
+    before_id = elem(f'<id xmlns="{HL7_NAMESPACE}" ID="id-before"/>')
+    before_root = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
+    after_id = elem(f'<id xmlns="{HL7_NAMESPACE}" ID="id-after"/>')
+    after_root = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
 
     pairs, unmatched_before, unmatched_after = _stable_key_matching(
         [before_id, before_root],
@@ -379,10 +379,10 @@ def test_ranked_matching_uses_next_candidate_after_first_pass():
 
 
 def test_ranked_matching_recovers_with_lower_rank_after_ambiguous_candidate():
-    before_first = elem(f'<id xmlns="{HL7_NS}" ID="shared" root="root-a"/>')
-    before_second = elem(f'<id xmlns="{HL7_NS}" ID="shared" root="root-b"/>')
-    after_first = elem(f'<id xmlns="{HL7_NS}" ID="shared" root="root-a"/>')
-    after_second = elem(f'<id xmlns="{HL7_NS}" ID="shared" root="root-b"/>')
+    before_first = elem(f'<id xmlns="{HL7_NAMESPACE}" ID="shared" root="root-a"/>')
+    before_second = elem(f'<id xmlns="{HL7_NAMESPACE}" ID="shared" root="root-b"/>')
+    after_first = elem(f'<id xmlns="{HL7_NAMESPACE}" ID="shared" root="root-a"/>')
+    after_second = elem(f'<id xmlns="{HL7_NAMESPACE}" ID="shared" root="root-b"/>')
 
     pairs, unmatched_before, unmatched_after = _stable_key_matching(
         [before_first, before_second],
@@ -399,10 +399,10 @@ def test_ranked_matching_recovers_with_lower_rank_after_ambiguous_candidate():
 
 
 def test_ranked_matching_pairs_multiple_unique_candidates_in_one_pass():
-    before_first = elem(f'<id xmlns="{HL7_NS}" root="root-a"/>')
-    before_second = elem(f'<id xmlns="{HL7_NS}" root="root-b"/>')
-    after_first = elem(f'<id xmlns="{HL7_NS}" root="root-a"/>')
-    after_second = elem(f'<id xmlns="{HL7_NS}" root="root-b"/>')
+    before_first = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-a"/>')
+    before_second = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-b"/>')
+    after_first = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-a"/>')
+    after_second = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-b"/>')
 
     pairs, unmatched_before, unmatched_after = _stable_key_matching(
         [before_first, before_second],
@@ -420,10 +420,10 @@ def test_ranked_matching_pairs_multiple_unique_candidates_in_one_pass():
 
 def test_ranked_matching_marks_four_duplicate_candidates_ambiguous():
     before_elements = [
-        elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>') for _ in range(4)
+        elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>') for _ in range(4)
     ]
     after_elements = [
-        elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>') for _ in range(4)
+        elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>') for _ in range(4)
     ]
     before_candidates = {
         element: stable_key_candidates(element) for element in before_elements
@@ -470,10 +470,10 @@ def test_ranked_matching_leaves_overlap_for_fallback_matching():
 
 
 def test_matching_does_not_emit_an_element_in_more_than_one_pair():
-    before_first = elem(f'<id xmlns="{HL7_NS}" root="root-a"/>')
-    before_second = elem(f'<id xmlns="{HL7_NS}" root="root-b"/>')
-    after_first = elem(f'<id xmlns="{HL7_NS}" root="root-b"/>')
-    after_second = elem(f'<id xmlns="{HL7_NS}" root="root-a"/>')
+    before_first = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-a"/>')
+    before_second = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-b"/>')
+    after_first = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-b"/>')
+    after_second = elem(f'<id xmlns="{HL7_NAMESPACE}" root="root-a"/>')
 
     pairs = list(
         match_children_ignore_order(
@@ -489,9 +489,9 @@ def test_matching_does_not_emit_an_element_in_more_than_one_pair():
 
 
 def test_ranked_matching_rejects_one_to_many_matches():
-    before = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
-    after_first = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
-    after_second = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
+    before = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
+    after_first = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
+    after_second = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
 
     pairs, unmatched_before, unmatched_after = _stable_key_matching(
         [before],
@@ -505,9 +505,9 @@ def test_ranked_matching_rejects_one_to_many_matches():
 
 
 def test_ranked_matching_rejects_many_to_one_matches():
-    before_first = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
-    before_second = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
-    after = elem(f'<id xmlns="{HL7_NS}" root="shared-root"/>')
+    before_first = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
+    before_second = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
+    after = elem(f'<id xmlns="{HL7_NAMESPACE}" root="shared-root"/>')
 
     pairs, unmatched_before, unmatched_after = _stable_key_matching(
         [before_first, before_second],
@@ -525,16 +525,16 @@ def test_ranked_matching_rejects_many_to_one_matches():
 
 def test_weak_attributes_are_only_late_in_bucket_discriminators():
     before_home = elem(
-        f"""<telecom xmlns="{HL7_NS}" use="HP" value="tel:+15551110000"/>"""
+        f"""<telecom xmlns="{HL7_NAMESPACE}" use="HP" value="tel:+15551110000"/>"""
     )
     before_work = elem(
-        f"""<telecom xmlns="{HL7_NS}" use="WP" value="tel:+15552220000"/>"""
+        f"""<telecom xmlns="{HL7_NAMESPACE}" use="WP" value="tel:+15552220000"/>"""
     )
     after_work = elem(
-        f"""<telecom xmlns="{HL7_NS}" use="WP" value="tel:+15552229999"/>"""
+        f"""<telecom xmlns="{HL7_NAMESPACE}" use="WP" value="tel:+15552229999"/>"""
     )
     after_home = elem(
-        f"""<telecom xmlns="{HL7_NS}" use="HP" value="tel:+15551119999"/>"""
+        f"""<telecom xmlns="{HL7_NAMESPACE}" use="HP" value="tel:+15551119999"/>"""
     )
 
     pairs = list(
@@ -553,48 +553,51 @@ def test_weak_attributes_are_only_late_in_bucket_discriminators():
     [
         (
             STABLE_KEY_RANKS.ID_ATTRIBUTE_RANK,
-            f'<observation xmlns="{HL7_NS}" ID="id"/>',
+            f'<observation xmlns="{HL7_NAMESPACE}" ID="id"/>',
         ),
-        (STABLE_KEY_RANKS.ROOT_EXTENSION_RANK, f'<id xmlns="{HL7_NS}" root="root"/>'),
+        (
+            STABLE_KEY_RANKS.ROOT_EXTENSION_RANK,
+            f'<id xmlns="{HL7_NAMESPACE}" root="root"/>',
+        ),
         (
             STABLE_KEY_RANKS.CODE_RANK,
-            f'<code xmlns="{HL7_NS}" code="code" codeSystem="system"/>',
+            f'<code xmlns="{HL7_NAMESPACE}" code="code" codeSystem="system"/>',
         ),
         (
             STABLE_KEY_RANKS.DIRECT_CHILD_ID_RANK,
-            f'<observation xmlns="{HL7_NS}"><id root="root-a"/><id root="root-b"/></observation>',
+            f'<observation xmlns="{HL7_NAMESPACE}"><id root="root-a"/><id root="root-b"/></observation>',
         ),
         (
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_ID_ATTRIBUTE_RANK,
-            f'<entry xmlns="{HL7_NS}"><observation ID="id"/></entry>',
+            f'<entry xmlns="{HL7_NAMESPACE}"><observation ID="id"/></entry>',
         ),
         (
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_ID_RANK,
-            f'<entry xmlns="{HL7_NS}"><observation><id root="root-a"/><id root="root-b"/></observation></entry>',
+            f'<entry xmlns="{HL7_NAMESPACE}"><observation><id root="root-a"/><id root="root-b"/></observation></entry>',
         ),
         (
             STABLE_KEY_RANKS.DIRECT_CHILD_CODE_RANK,
-            f'<observation xmlns="{HL7_NS}"><code code="code-a" codeSystem="system"/><code code="code-b" codeSystem="system"/></observation>',
+            f'<observation xmlns="{HL7_NAMESPACE}"><code code="code-a" codeSystem="system"/><code code="code-b" codeSystem="system"/></observation>',
         ),
         (
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_CODE_RANK,
-            f'<entry xmlns="{HL7_NS}"><observation><code code="code-a" codeSystem="system"/><code code="code-b" codeSystem="system"/></observation></entry>',
+            f'<entry xmlns="{HL7_NAMESPACE}"><observation><code code="code-a" codeSystem="system"/><code code="code-b" codeSystem="system"/></observation></entry>',
         ),
         (
             STABLE_KEY_RANKS.SECTION_ID_RANK,
-            f'<component xmlns="{HL7_NS}"><section><id root="root-a"/><section><id root="root-b"/></section></section></component>',
+            f'<component xmlns="{HL7_NAMESPACE}"><section><id root="root-a"/><section><id root="root-b"/></section></section></component>',
         ),
         (
             STABLE_KEY_RANKS.DIRECT_CHILD_TEMPLATE_ID_RANK,
-            f'<observation xmlns="{HL7_NS}"><templateId root="template-a"/><templateId root="template-b"/></observation>',
+            f'<observation xmlns="{HL7_NAMESPACE}"><templateId root="template-a"/><templateId root="template-b"/></observation>',
         ),
         (
             STABLE_KEY_RANKS.SECTION_TEMPLATE_ID_RANK,
-            f'<component xmlns="{HL7_NS}"><section><templateId root="template-a"/><section><templateId root="template-b"/></section></section></component>',
+            f'<component xmlns="{HL7_NAMESPACE}"><section><templateId root="template-a"/><section><templateId root="template-b"/></section></section></component>',
         ),
         (
             STABLE_KEY_RANKS.CLINICAL_STATEMENT_TEMPLATE_ID_RANK,
-            f'<entry xmlns="{HL7_NS}"><observation><templateId root="template-a"/><templateId root="template-b"/></observation></entry>',
+            f'<entry xmlns="{HL7_NAMESPACE}"><observation><templateId root="template-a"/><templateId root="template-b"/></observation></entry>',
         ),
     ],
 )

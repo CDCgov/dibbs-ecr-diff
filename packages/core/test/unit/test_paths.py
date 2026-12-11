@@ -1,12 +1,12 @@
 from core.constants import NAMESPACES, SDTC_NS
 from core.paths import stable_xml_path, structural_xpath, xpath_with_predicates
-from helpers import HL7_NS, elem
+from helpers import HL7_NAMESPACE, elem
 
 
 def test_structural_xpath_locates_namespaced_element():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}" xmlns:sdtc="{SDTC_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}" xmlns:sdtc="{SDTC_NS}">
           <recordTarget>
             <patientRole>
               <patient>
@@ -46,7 +46,7 @@ def test_structural_xpath_locates_namespaced_element():
 def test_paths_include_all_direct_template_id_keys():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation classCode="OBS" moodCode="EVN">
               <templateId root="1"/>
@@ -58,7 +58,7 @@ def test_paths_include_all_direct_template_id_keys():
     )
     observation = root.xpath(
         ".//hl7:observation",
-        namespaces={"hl7": HL7_NS},
+        namespaces={"hl7": HL7_NAMESPACE},
     )[0]
 
     xml_path = stable_xml_path(observation)
@@ -72,7 +72,7 @@ def test_paths_include_all_direct_template_id_keys():
 def test_paths_include_direct_id_attribute_key():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <observation ID="target-observation"/>
           </component>
@@ -81,7 +81,7 @@ def test_paths_include_direct_id_attribute_key():
     )
     observation = root.xpath(
         ".//hl7:observation",
-        namespaces={"hl7": HL7_NS},
+        namespaces={"hl7": HL7_NAMESPACE},
     )[0]
 
     xml_path = stable_xml_path(observation)
@@ -94,14 +94,14 @@ def test_paths_include_direct_id_attribute_key():
 def test_paths_include_direct_code_element_key():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <code code="55751-2" codeSystem="2.16.840.1.113883.6.1"/>
         </ClinicalDocument>
         """
     )
     code = root.xpath(
         "./hl7:code",
-        namespaces={"hl7": HL7_NS},
+        namespaces={"hl7": HL7_NAMESPACE},
     )[0]
 
     xml_path = stable_xml_path(code)
@@ -114,14 +114,14 @@ def test_paths_include_direct_code_element_key():
 def test_paths_include_direct_root_extension_key():
     root = elem(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <id root="document-id-root" extension="document-id-ext"/>
         </ClinicalDocument>
         """
     )
     document_id = root.xpath(
         "./hl7:id",
-        namespaces={"hl7": HL7_NS},
+        namespaces={"hl7": HL7_NAMESPACE},
     )[0]
 
     xml_path = stable_xml_path(document_id)

@@ -4,7 +4,7 @@ from core.cda.clinical_statement import (
     CDA_CLINICAL_STATEMENT_WRAPPER_LOCAL_NAMES,
     clinical_statement_element_for_key_derivation,
 )
-from helpers import HL7_NS, elem, find_one
+from helpers import HL7_NAMESPACE, elem, find_one
 
 EXPECTED_CDA_CLINICAL_STATEMENT_LOCAL_NAMES = frozenset(
     {
@@ -48,7 +48,7 @@ def test_clinical_statement_element_for_key_derivation_returns_direct_statement_
 ):
     statement = elem(
         f"""
-        <{local_name} xmlns="{HL7_NS}"/>
+        <{local_name} xmlns="{HL7_NAMESPACE}"/>
         """
     )
 
@@ -64,7 +64,7 @@ def test_clinical_statement_element_for_key_derivation_unwraps_clinical_statemen
 ):
     wrapper = elem(
         f"""
-        <{wrapper_name} xmlns="{HL7_NS}">
+        <{wrapper_name} xmlns="{HL7_NAMESPACE}">
           <observation classCode="OBS" moodCode="EVN"/>
         </{wrapper_name}>
         """
@@ -83,7 +83,7 @@ def test_clinical_statement_element_for_key_derivation_does_not_unwrap_empty_wra
 ):
     wrapper = elem(
         f"""
-        <{wrapper_name} xmlns="{HL7_NS}">
+        <{wrapper_name} xmlns="{HL7_NAMESPACE}">
           <id root="not-a-clinical-statement"/>
         </{wrapper_name}>
         """
@@ -95,7 +95,7 @@ def test_clinical_statement_element_for_key_derivation_does_not_unwrap_empty_wra
 def test_clinical_statement_element_for_key_derivation_does_not_unwrap_multi_entry_container():
     section = elem(
         f"""
-        <section xmlns="{HL7_NS}">
+        <section xmlns="{HL7_NAMESPACE}">
           <entry>
             <observation classCode="OBS" moodCode="EVN">
               <id root="first"/>
@@ -116,7 +116,7 @@ def test_clinical_statement_element_for_key_derivation_does_not_unwrap_multi_ent
 def test_clinical_statement_wrapper_with_multiple_direct_statements_has_no_key_derivation_element():
     entry = elem(
         f"""
-        <entry xmlns="{HL7_NS}">
+        <entry xmlns="{HL7_NAMESPACE}">
           <observation classCode="OBS" moodCode="EVN">
             <id root="first"/>
           </observation>
@@ -133,7 +133,7 @@ def test_clinical_statement_wrapper_with_multiple_direct_statements_has_no_key_d
 def test_organizer_uses_itself_as_clinical_statement_element_for_key_derivation():
     organizer = elem(
         f"""
-        <organizer xmlns="{HL7_NS}" classCode="BATTERY" moodCode="EVN">
+        <organizer xmlns="{HL7_NAMESPACE}" classCode="BATTERY" moodCode="EVN">
           <id root="organizer-id" extension="1"/>
           <component>
             <observation classCode="OBS" moodCode="EVN">

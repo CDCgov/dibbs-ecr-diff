@@ -23,7 +23,7 @@ from core.cda.narrative_keys import narrative_row_key, narrative_table_key
 from core.cda.root_extensions import direct_child_root_extensions_for_tag
 from core.cda.stable_key import highest_ranked_stable_key
 from core.cda.tags import TEMPLATE_ID_TAG
-from core.constants import HL7_NS, HL7_PREFIX, NAMESPACES
+from core.constants import HL7_NAMESPACE, HL7_PREFIX, NAMESPACES
 from core.xml_utils import _xpath_first_attribute_value, localname
 
 
@@ -380,7 +380,7 @@ def xpath_with_predicates(
 
         local = localname(current)
         qname = etree.QName(current.tag)
-        tag_step = _pfx(local) if qname.namespace == HL7_NS else local
+        tag_step = _pfx(local) if qname.namespace == HL7_NAMESPACE else local
         predicates: list[str] = []
 
         if local == "table":

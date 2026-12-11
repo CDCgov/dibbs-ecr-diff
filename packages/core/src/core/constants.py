@@ -38,7 +38,6 @@ WEAK_KEY_ATTRS = ("classCode", "typeCode", "use")
 # ---------------------------------------------------------------------------
 
 # HL7 namespace used throughout CDA/eICR documents
-HL7_NS = HL7_NAMESPACE
 HL7_PREFIX = "hl7"
 
 # SDTC extension namespace used in CDA/eICR documents.
@@ -53,7 +52,7 @@ XSI_PREFIX = "xsi"
 # Passed as namespaces= to XPath/ElementPath calls so code can use
 # hl7:tag, sdtc:tag, etc. instead of local-name() expressions.
 NAMESPACES = {
-    HL7_PREFIX: HL7_NS,
+    HL7_PREFIX: HL7_NAMESPACE,
     SDTC_PREFIX: SDTC_NS,
     XSI_PREFIX: XSI_NS,
 }

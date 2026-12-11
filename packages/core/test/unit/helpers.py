@@ -1,13 +1,13 @@
 from textwrap import dedent
 
 import pytest
-from core.constants import HL7_NS, NAMESPACES
+from core.constants import HL7_NAMESPACE, NAMESPACES
 from lxml import etree
 
 SECTION_LOINC_CODE_CASES = [
     pytest.param(
         f"""
-        <section xmlns="{HL7_NS}">
+        <section xmlns="{HL7_NAMESPACE}">
           <code code="10160-0" codeSystem="2.16.840.1.113883.6.1"/>
           <component>
             <section>
@@ -27,7 +27,7 @@ SECTION_LOINC_CODE_CASES = [
     ),
     pytest.param(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <component>
             <section ID="target">
               <code code="18776-5" codeSystem="2.16.840.1.113883.6.1"/>
@@ -40,7 +40,7 @@ SECTION_LOINC_CODE_CASES = [
     ),
     pytest.param(
         f"""
-        <ClinicalDocument xmlns="{HL7_NS}">
+        <ClinicalDocument xmlns="{HL7_NAMESPACE}">
           <recordTarget ID="target"/>
         </ClinicalDocument>
         """,
@@ -49,7 +49,7 @@ SECTION_LOINC_CODE_CASES = [
     ),
     pytest.param(
         f"""
-        <section xmlns="{HL7_NS}">
+        <section xmlns="{HL7_NAMESPACE}">
           <code code="365860008" codeSystem="2.16.840.1.113883.6.96"/>
           <observation>
             <code code="718-7" codeSystem="2.16.840.1.113883.6.1"/>
@@ -62,7 +62,7 @@ SECTION_LOINC_CODE_CASES = [
     ),
     pytest.param(
         f"""
-        <section xmlns="{HL7_NS}">
+        <section xmlns="{HL7_NAMESPACE}">
           <code code="not-a-loinc-code"
                 codeSystem="2.16.840.1.113883.6.1"/>
           <value ID="target"/>
@@ -81,7 +81,7 @@ def elem(xml: str) -> etree._Element:
 def observation(key_children: str, body: str = "") -> etree._Element:
     return elem(
         f"""
-        <observation xmlns="{HL7_NS}" classCode="OBS" moodCode="EVN">
+        <observation xmlns="{HL7_NAMESPACE}" classCode="OBS" moodCode="EVN">
           {key_children}
           {body}
         </observation>

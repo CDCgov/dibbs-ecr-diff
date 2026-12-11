@@ -8,7 +8,7 @@ from copy import deepcopy
 
 from lxml import etree
 
-from core.constants import HL7_NS, NAMESPACES, SDTC_NS, XSI_NS
+from core.constants import HL7_NAMESPACE, NAMESPACES, SDTC_NS, XSI_NS
 
 # ---------------------------------------------------------------------------
 # Text and tag helpers
@@ -22,7 +22,7 @@ def clark_tag(namespace_uri: str, local_name: str) -> str:
 
 def hl7_clark_tag(local_name: str) -> str:
     """Return an HL7/CDA expanded name in lxml Clark notation."""
-    return clark_tag(HL7_NS, local_name)
+    return clark_tag(HL7_NAMESPACE, local_name)
 
 
 def sdtc_clark_tag(local_name: str) -> str:
