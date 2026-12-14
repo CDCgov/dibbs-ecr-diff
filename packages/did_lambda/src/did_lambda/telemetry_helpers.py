@@ -1,10 +1,13 @@
 """Stateless extraction and sanitization helpers for Lambda telemetry."""
 
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 
 from core import Change
 from core.constants import NAMESPACES
+from dibbs_ecr.rr import JurisdictionReportableConditions
+from dibbs_ecr.rr.reportability import get_reportable_conditions_by_jurisdiction
 from lxml.etree import ElementTree
 
 _NUMERIC_POSITION_PREDICATE = re.compile(r"\[\d+\]")
@@ -54,25 +57,20 @@ def make_persistence_id_with_index(persistence_id: str, index: int) -> str:
     return f"{persistence_id}:{index}"
 
 
-def condition_codes_from_rr(rr_tree: ElementTree) -> tuple[ConditionCode, ...]:
-    """Return unique coded conditions from RR condition observations."""
-    conditions: set[ConditionCode] = set()
-    for value in rr_tree.xpath(_RR_CONDITION_VALUE_XPATH, namespaces=NAMESPACES):
-        code = value.get("code")
-        code_system = value.get("codeSystem")
-        if code is None or code_system is None:
-            continue
+def jurisdiction_condition_codes_from_rr(
+    rr_tree: ElementTree,
+) -> dict[str, set[str]]:
+    """Return a set of unique condition codes grouped by jurisdiction from RR condition observations."""
+    conditions_by_jurisdiction: list[JurisdictionReportableConditions] = (
+        get_reportable_conditions_by_jurisdiction(root=rr_tree.getroot())
+    )
 
-        code = code.strip()
-        code_system = code_system.strip()
-        if (
-            _CONDITION_CODE_PATTERN.fullmatch(code)
-            and len(code_system) <= _MAX_CODE_SYSTEM_OID_LENGTH
-            and _CODE_SYSTEM_OID_PATTERN.fullmatch(code_system)
-        ):
-            conditions.add(ConditionCode(code_system=code_system, code=code))
-
-    return tuple(sorted(conditions))
+    codes_by_jurisdiction: dict[str, set[str]] = defaultdict(set)
+    for item in conditions_by_jurisdiction:
+        codes_by_jurisdiction[item.jurisdiction].update(
+            condition.code for condition in item.conditions
+        )
+    return dict(codes_by_jurisdiction)
 
 
 def encounter_type_from_eicr(eicr_tree: ElementTree) -> str:

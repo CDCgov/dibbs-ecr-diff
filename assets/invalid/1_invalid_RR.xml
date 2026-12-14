@@ -1,5 +1,39 @@
 <ClinicalDocument xmlns="urn:hl7-org:v3">
-  <id root="test-rr-id"/>
-  <setId root="test-rr-set-id"/>
-  <versionNumber value="1"/>
+  <id root="test-rr-id" />
+  <setId root="test-rr-set-id" />
+  <versionNumber value="1" />
+  <component>
+    <section>
+      <code code="55112-7" />
+      <entry>
+        <organizer>
+          <code code="RR11" />
+          <component>
+            <observation>
+              <templateId root="2.16.840.1.113883.10.20.15.2.3.12" />
+              <value codeSystem="2.16.840.1.113883.6.96"
+                code="840539006"
+                displayName="COVID-19" />
+              <entryRelationship>
+                <organizer>
+                  <participant>
+                    <participantRole>
+                      <id extension="JUR1" root="2.16.840.1.113883.4.6" />
+                      <code code="RR7" />
+                    </participantRole>
+                  </participant>
+                  <component>
+                    <observation>
+                      <code code="RR1" />
+                      <value code="RRVS1" />
+                    </observation>
+                  </component>
+                </organizer>
+              </entryRelationship>
+            </observation>
+          </component>
+        </organizer>
+      </entry>
+    </section>
+  </component>
 </ClinicalDocument>
