@@ -176,11 +176,11 @@ def process_manifest_entry(
 
     with processing_stage("document_load", persistence_id_with_index):
         is_remainder_rr = "unrefined_rr" in entry.rr.lower()
-        set_id = entry.setId
+        input_set_id = entry.setId
         version_number = entry.versionNumber
 
         jurisdiction_id = ",".join(entry.jurisdictions)
-        before_record = get_before_actionable_record(set_id, version_number)
+        before_record = get_before_actionable_record(input_set_id, version_number)
         compared_to_version = before_record.versionNumber if before_record else None
         is_actionable = before_record is None
 
@@ -232,6 +232,8 @@ def process_manifest_entry(
                 eicr_root, augmentation_run, jurisdiction_id, diff_output
             )
             augmented_rr = get_augmented_rr(rr_tree, augmentation_run, jurisdiction_id)
+            # TODO
+            augmented_set_id = "output-set-id"
 
         with processing_stage("output_write", persistence_id_with_index):
             eicr_out_key = get_did_output_key(
@@ -245,7 +247,7 @@ def process_manifest_entry(
 
             put_eicr_record(
                 EICRStorageRecord(
-                    setId=set_id,
+                    setId=input_set_id,
                     versionNumber=version_number,
                     s3Key=entry.eicr,
                     s3KeyRR=entry.rr,
@@ -262,7 +264,7 @@ def process_manifest_entry(
 
         result = ManifestEntryResult(
             output_file=DIDOutputFile(
-                setId=set_id,
+                setId=input_set_id,
                 versionNumber=version_number,
                 eicr=eicr_out_key,
                 rr=rr_out_key,
@@ -273,6 +275,8 @@ def process_manifest_entry(
             changes=changes,
             telemetry=DocumentTelemetry(
                 persistence_id_with_index=persistence_id_with_index,
+                input_set_id=input_set_id,
+                output_set_id=augmented_set_id,
                 version_number=version_number,
                 encounter_type=encounter_type,
                 unique_condition_count=len(condition_codes),

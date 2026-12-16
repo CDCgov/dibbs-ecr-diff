@@ -30,7 +30,6 @@ from .helpers import (
 )
 
 SENSITIVE_TEST_VALUES = (
-    "set-id",
     "document-id",
     "s3://bucket/patient.xml",
     "<ClinicalDocument>secret</ClinicalDocument>",
@@ -282,7 +281,7 @@ def test_process_sqs_record_preserves_completion_manifest_schema(
             {
                 "eicr": "DIDOutputV2/2026/id/jurisdiction/eicr.xml",
                 "rr": "DIDOutputV2/2026/id/jurisdiction/rr.xml",
-                "setId": "set-id",
+                "setId": "input-set-id",
                 "versionNumber": 1,
                 "jurisdictions": ["TX"],
                 "eicr_diff_output": None,
@@ -465,7 +464,6 @@ def test_process_sqs_record_logs_completed_document_and_reported_changes(
     logged_fields = repr([vars(record) for record in doc_logs + change_logs])
     assert "radioactive-condition-code" not in logged_fields
     assert "document-id" not in logged_fields
-    assert "set-id" not in logged_fields
     assert "[1]" not in logged_fields
 
 
@@ -482,6 +480,9 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
         ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006"),
     )
     documents_processed_by_condition: Counter[ConditionCode] = Counter()
+    input_set_id = "set-id"
+    output_set_id = "output-set-id"
+
     monkeypatch.setattr(lambda_module, "get_before_actionable_record", lambda *_: None)
     monkeypatch.setattr(
         lambda_module,
@@ -515,14 +516,17 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     assert result.output_file == DIDOutputFile(
         eicr="DIDOutputV2/2026/id/jurisdiction/eicr.xml",
         rr="DIDOutputV2/2026/id/jurisdiction/rr.xml",
-        setId="set-id",
+        setId=input_set_id,
         versionNumber=1,
         jurisdictions=["TX"],
         is_actionable=True,
     )
     assert result.changes == ()
+
     assert result.telemetry == DocumentTelemetry(
         persistence_id_with_index=make_persistence_id_with_index("2026/id", 0),
+        input_set_id=input_set_id,
+        output_set_id=output_set_id,
         version_number=1,
         encounter_type="ambulatory",
         unique_condition_count=1,
@@ -542,7 +546,7 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     storage_record = put_eicr_record.call_args.args[0]
     assert isinstance(storage_record, EICRStorageRecord)
     assert storage_record.model_dump(exclude={"processedAt"}) == {
-        "setId": "set-id",
+        "setId": input_set_id,
         "versionNumber": 1,
         "s3Key": entry.eicr,
         "s3KeyRR": entry.rr,

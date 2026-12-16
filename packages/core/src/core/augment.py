@@ -100,26 +100,22 @@ def _derive_augmented_rr_id(original_rr_id_root: str, jurisdiction_id: str) -> s
 
 def _derive_augmented_eicr_setid(
     original_eicr_setid_root: str,
-    jurisdiction_id: str,
 ) -> str:
     """Deterministic setId for the augmented eICR."""
     return str(
         uuid.uuid5(
             DIFF_DETERMINISTIC_NS,
-            f"{jurisdiction_id}{_SEED_FIELD_SEPARATOR}"
             f"{_SEED_PREFIX_EICR_SETID}:{original_eicr_setid_root}",
         )
     )
 
 
-def _derive_augmented_rr_setid(
-    original_eicr_setid_root: str, jurisdiction_id: str
-) -> str:
+def _derive_augmented_rr_setid(original_eicr_setid_root: str) -> str:
     """Deterministic setId for the augmented RR.
 
     Seeds from the original *eICR's* setId, not the RR's. This gives
     PHAs pair recoverability — the augmented RR's setId is derivable
-    from eICR-side identity alone (plus the jurisdiction).
+    from eICR-side identity alone.
 
     See the augmentation guide §"Why both setIds seed from the eICR's
     setId" for rationale.
@@ -127,7 +123,6 @@ def _derive_augmented_rr_setid(
     return str(
         uuid.uuid5(
             DIFF_DETERMINISTIC_NS,
-            f"{jurisdiction_id}{_SEED_FIELD_SEPARATOR}"
             f"{_SEED_PREFIX_RR_SETID}:{original_eicr_setid_root}",
         )
     )
@@ -278,7 +273,6 @@ def augment_eicr_in_place(
     )
     augmented_eicr_setid_root = _derive_augmented_eicr_setid(
         original_eicr_setid_root=run.original_eicr_setid_root,
-        jurisdiction_id=jurisdiction_id,
     )
 
     # STEP 2: add eICR augmentation templateId (CONF:5573-18/19/20)
@@ -354,8 +348,7 @@ def augment_rr_in_place(
         jurisdiction_id=jurisdiction_id,
     )
     augmented_rr_setid_root = _derive_augmented_rr_setid(
-        original_eicr_setid_root=run.original_eicr_setid_root,
-        jurisdiction_id=jurisdiction_id,
+        original_eicr_setid_root=run.original_eicr_setid_root
     )
 
     # STEP 2: add RR augmentation templateId (CONF:5573-66/80/81)
