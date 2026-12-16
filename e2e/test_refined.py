@@ -45,7 +45,12 @@ def test_invalid_eicr_results_in_skip_behavior(
 ) -> None:
     """Test DIDSkip behavior when there is an augmentation failure."""
     _, complete_manifest, _ = uploader.send_manifest(
-        [Pair(eicr=f"{INVALID_FIXTURE_DIR}/1_invalid_eICR.xml", rr=f"{INVALID_FIXTURE_DIR}/1_invalid_RR.xml")]
+        [
+            Pair(
+                eicr=f"{INVALID_FIXTURE_DIR}/1_invalid_eICR.xml",
+                rr=f"{INVALID_FIXTURE_DIR}/1_invalid_RR.xml",
+            )
+        ]
     )
 
     assert complete_manifest.did_skip is True
