@@ -3,7 +3,6 @@ from syrupy.assertion import SnapshotAssertion
 from e2e.helpers import FIXTURE_DIR, Pair, Uploader
 
 
-
 def test_refined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
     """Refined eICRs test case."""
     _input_manifest, complete_manifest, _persistence_id = uploader.send_manifest(
