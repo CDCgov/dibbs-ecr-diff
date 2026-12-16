@@ -65,8 +65,7 @@ def test_baseline_refined_pairs_produce_expected_changes():
 
     assert template_root == "2.16.840.1.113883.10.20.22.4.40"  # Planned Encounter
     assert id_root == "5a784260-6856-4f38-9638-80c751aff2fb"
-    assert code_el is not None
-    assert (
+    assert code_el is not None and (
         code_el.get("code") == "270427003"
     )  # Provider-initiated encounter (procedure)
     assert code_el.get("codeSystem") == "2.16.840.1.113883.6.96"  # SNOMED

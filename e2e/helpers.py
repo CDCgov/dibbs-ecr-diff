@@ -243,4 +243,6 @@ def _find_repo_root(start: Path = Path(__file__)) -> Path:
             return parent
     raise FileNotFoundError("Could not locate repository root")
 
+
 FIXTURE_DIR = _find_repo_root() / "assets" / "example"
+INVALID_FIXTURE_DIR = _find_repo_root() / "assets" / "invalid"
