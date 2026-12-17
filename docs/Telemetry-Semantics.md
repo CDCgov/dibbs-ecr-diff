@@ -222,13 +222,11 @@ manifest can produce this event again if its SQS record is delivered again.
 |---|---|
 | `persistence_id_with_index` | Manifest persistence ID followed by the entry's zero-based index, separated by a colon. |
 | `version_number` | Plain document version number. |
-| `unique_condition_count` | Number of unique coded conditions extracted from the RR. |
+| `jurisdiction_condition_codes` | Map of jurisdictions to a deduplicated set of reportable SNOMED condition codes from the RR with an `RRSV1` determination for that jurisdiction. |
 | `changes_added` | Number of reported `ADDED` changes, whether actionable or non-actionable. |
 | `changes_updated` | Number of reported `UPDATED` changes, whether actionable or non-actionable. |
 | `changes_deleted` | Number of reported `DELETED` changes, whether actionable or non-actionable. |
 | `changes_total` | Sum of the added, updated, and deleted changes. |
-
-Condition codes themselves are never included in this correlated event.
 
 ### `xml_change`
 
@@ -268,21 +266,16 @@ keys, Lambda events, raw set IDs, or clinical document IDs. The propagated
 exception is sanitized so sensitive exception content is not logged
 automatically.
 
-### `documents_processed_by_condition`
+### `jurisdiction_conditions_processed`
 
-Emitted once per condition-code and code-system pair represented by documents in
+Emitted once per jurisdiction with reportable conditions represented by documents in
 the completed manifest. These events are written when the handler exits.
 
 | Field | Meaning |
 |---|---|
-| `condition_code` | Coded condition value extracted from the RR. |
-| `condition_code_system` | OID identifying the coding system. |
-| `documents_processed_count` | Number of documents in completed manifests containing that condition. |
-
-Conditions are deduplicated within each RR by code and code system. Multiple
-occurrences of the same condition in one RR contribute one processed document.
-Condition counts buffered for a manifest are discarded if any entry or
-the completion-manifest write fails.
+| `jurisdiction` | Jurisdiction value extracted from the RR. |
+| `condition_codes` | Reportable SNOMED condition codes for that jurisdiction extracted from the RR. |
+| `unique_condition_count` | Number of unique reportable conditions for the jurisdiction. |
 
 These events deliberately contain no `persistence_id_with_index`, version
 number, or other document-level identifier. However, batch-level condition
@@ -334,16 +327,6 @@ fields failure_stage, error_type
 | sort failures desc
 ```
 
-Documents processed by condition:
-
-```text
-fields condition_code_system, condition_code, documents_processed_count
-| filter message = "documents_processed_by_condition"
-| stats sum(documents_processed_count) as documents_processed
-  by condition_code_system, condition_code
-| sort documents_processed desc
-```
-
 Approximate distinct completed manifest entries and repeated success events:
 
 ```text
@@ -352,7 +335,6 @@ fields persistence_id_with_index
 | stats count(*) as processing_events,
         countDistinct(persistence_id_with_index) as approximate_manifest_entries
 ```
-
 `countDistinct` is approximate. The same eCR arriving in a different manifest
 has a different `persistence_id_with_index` and is counted as a different entry.
 

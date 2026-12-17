@@ -45,6 +45,7 @@ coverage.xml
 .vscode/*.code-workspace
 .exrc
 .idea
+.tool-versions
 
 # macOS
 **/.DS_Store

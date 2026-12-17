@@ -1,7 +1,6 @@
 import importlib
 import json
 import traceback
-from collections import Counter
 from types import SimpleNamespace
 from unittest.mock import ANY, Mock, call
 
@@ -18,7 +17,6 @@ from did_lambda.telemetry import (
     DocumentTelemetry,
 )
 from did_lambda.telemetry_helpers import (
-    ConditionCode,
     make_persistence_id_with_index,
 )
 from did_lambda.utils import ApplicationError, InfraError
@@ -138,7 +136,7 @@ def test_lambda_handler_rejects_multiple_manifests_before_processing(
         not in {
             "document_processed",
             "xml_change",
-            "documents_processed_by_condition",
+            "jurisdiction_conditions_processed",
         }
         for record in caplog.records
     )
@@ -184,7 +182,7 @@ def test_lambda_handler_emits_only_failure_metrics_for_failed_manifest(
         not in {
             "document_processed",
             "xml_change",
-            "documents_processed_by_condition",
+            "jurisdiction_conditions_processed",
         }
         for record in caplog.records
     )
@@ -237,16 +235,14 @@ def test_process_sqs_record_preserves_completion_manifest_schema(
     caplog.set_level("INFO")
     configure_manifest_record(monkeypatch, lambda_module)
     stats = BatchProcessingStats()
-    condition = ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006")
 
-    def process_entry(_bucket, _persistence_id, _entry, _index, condition_counts):
-        condition_counts[condition] += 1
+    def process_entry(_bucket, _persistence_id, _entry, _index):
         return make_result()
 
     def write_completion(_bucket, _key, _body):
         assert stats.documents_processed == 0
         assert stats.encounter_counts == {}
-        assert stats.documents_processed_by_condition == {}
+        assert stats.jurisdiction_conditions_processed == {}
         assert all(
             record.message not in {"document_processed", "xml_change"}
             for record in caplog.records
@@ -261,12 +257,12 @@ def test_process_sqs_record_preserves_completion_manifest_schema(
     assert stats.documents_processed == 1
     assert stats.documents_failed == 0
     assert stats.encounter_counts == {"ambulatory": 1}
-    assert stats.documents_processed_by_condition == {condition: 1}
+    assert stats.jurisdiction_conditions_processed == {}
     doc_log = next(
         record for record in caplog.records if record.message == "document_processed"
     )
     doc_fields = vars(doc_log)
-    assert doc_fields["unique_condition_count"] == 0
+    assert doc_fields["jurisdiction_condition_codes"] == {}
     assert doc_fields["changes_added"] == 0
     assert doc_fields["changes_updated"] == 0
     assert doc_fields["changes_deleted"] == 0
@@ -333,7 +329,6 @@ def test_process_sqs_record_discards_pending_telemetry_on_entry_failure(
         lambda _bucket, _key: DIDInputManifest(Files=[make_entry(), make_entry()]),
     )
     failure = ApplicationError("Processing failed during output_write")
-    condition = ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006")
     successful_result = make_result(
         make_change(
             ChangeType.ADDED,
@@ -341,14 +336,11 @@ def test_process_sqs_record_discards_pending_telemetry_on_entry_failure(
         )
     )
     entry_attempts = 0
-    pending_condition_counts = None
 
-    def process_entry(_bucket, _persistence_id, _entry, _index, condition_counts):
-        nonlocal entry_attempts, pending_condition_counts
+    def process_entry(_bucket, _persistence_id, _entry, _index):
+        nonlocal entry_attempts
         entry_attempts += 1
-        pending_condition_counts = condition_counts
         if entry_attempts == 1:
-            condition_counts[condition] += 1
             return successful_result
         raise failure
 
@@ -362,13 +354,12 @@ def test_process_sqs_record_discards_pending_telemetry_on_entry_failure(
         lambda_module.process_sqs_record(SimpleNamespace(json_body={}), stats)
 
     assert raised.value is failure
-    assert pending_condition_counts == {condition: 1}
     assert stats.documents_processed == 0
     assert stats.documents_failed == 1
     assert stats.changes_total == 0
     assert stats.section_change_counts == {}
     assert stats.encounter_counts == {}
-    assert stats.documents_processed_by_condition == {}
+    assert stats.jurisdiction_conditions_processed == {}
 
     # should write the error manifest
     put_object.assert_called_once()
@@ -405,7 +396,7 @@ def test_process_sqs_record_logs_completed_document_and_reported_changes(
             ChangeType.DELETED,
             "/hl7:ClinicalDocument[1]/hl7:component[4]/hl7:section[3]",
         ),
-        unique_condition_count=1,
+        jurisdiction_condition_codes={"JUR1": {"840539006"}},
     )
     monkeypatch.setattr(lambda_module, "process_manifest_entry", lambda *_args: result)
     monkeypatch.setattr(lambda_module, "put_object", Mock())
@@ -427,7 +418,7 @@ def test_process_sqs_record_logs_completed_document_and_reported_changes(
         result.telemetry.persistence_id_with_index
     )
     assert doc_fields["version_number"] == 1
-    assert doc_fields["unique_condition_count"] == 1
+    assert doc_fields["jurisdiction_condition_codes"] == {"JUR1": {"840539006"}}
     assert doc_fields["changes_added"] == 1
     assert doc_fields["changes_updated"] == 1
     assert doc_fields["changes_deleted"] == 1
@@ -452,7 +443,7 @@ def test_process_sqs_record_logs_completed_document_and_reported_changes(
             result.telemetry.persistence_id_with_index
         )
         assert fields["version_number"] == 1
-        assert "unique_condition_count" not in fields
+        assert "jurisdiction_condition_codes" not in fields
         assert "condition_code" not in fields
         assert "condition_code_system" not in fields
         assert "section_loinc_code" not in fields
@@ -478,18 +469,20 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     augmentation_run = object()
-    condition_codes = (
-        ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006"),
-    )
-    documents_processed_by_condition: Counter[ConditionCode] = Counter()
+    jursidiction_condition_codes = {
+        "JUR1": {"27836007", "840539006"},
+        "JUR2": {"840539006"},
+    }
     monkeypatch.setattr(lambda_module, "get_before_actionable_record", lambda *_: None)
     monkeypatch.setattr(
         lambda_module,
         "get_object_xml_tree",
         Mock(side_effect=[eicr_tree, rr_tree]),
     )
-    extract_conditions = Mock(return_value=condition_codes)
-    monkeypatch.setattr(lambda_module, "condition_codes_from_rr", extract_conditions)
+    extract_conditions = Mock(return_value=jursidiction_condition_codes)
+    monkeypatch.setattr(
+        lambda_module, "jurisdiction_condition_codes_from_rr", extract_conditions
+    )
     extract_encounter_type = Mock(return_value="ambulatory")
     monkeypatch.setattr(
         lambda_module, "encounter_type_from_eicr", extract_encounter_type
@@ -508,9 +501,7 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     monkeypatch.setattr(lambda_module, "put_eicr_record", put_eicr_record)
     monkeypatch.setattr(lambda_module, "put_object", put_object)
 
-    result = lambda_module.process_manifest_entry(
-        "bucket", "2026/id", entry, 0, documents_processed_by_condition
-    )
+    result = lambda_module.process_manifest_entry("bucket", "2026/id", entry, 0)
 
     assert result.output_file == DIDOutputFile(
         eicr="DIDOutputV2/2026/id/jurisdiction/eicr.xml",
@@ -525,13 +516,17 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
         persistence_id_with_index=make_persistence_id_with_index("2026/id", 0),
         version_number=1,
         encounter_type="ambulatory",
-        unique_condition_count=1,
+        jurisdiction_condition_codes={
+            "JUR1": {"840539006", "27836007"},
+            "JUR2": {
+                "840539006",
+            },
+        },
         changes_added=0,
         changes_updated=0,
         changes_deleted=0,
     )
     assert not hasattr(result, "condition_codes")
-    assert documents_processed_by_condition == {condition_codes[0]: 1}
     extract_conditions.assert_called_once_with(rr_tree)
     extract_encounter_type.assert_called_once_with(eicr_tree)
     assert operations.mock_calls == [
@@ -582,7 +577,9 @@ def test_process_manifest_entry_counts_reported_changes_once(
         "get_object_xml_tree",
         Mock(side_effect=[eicr_tree, rr_tree, before_tree]),
     )
-    monkeypatch.setattr(lambda_module, "condition_codes_from_rr", lambda *_: ())
+    monkeypatch.setattr(
+        lambda_module, "jurisdiction_condition_codes_from_rr", lambda *_: ()
+    )
     monkeypatch.setattr(
         lambda_module, "encounter_type_from_eicr", lambda *_: "ambulatory"
     )
@@ -615,7 +612,9 @@ def test_process_manifest_entry_propagates_final_write_failure(
         "get_object_xml_tree",
         Mock(side_effect=[eicr_tree, object()]),
     )
-    monkeypatch.setattr(lambda_module, "condition_codes_from_rr", lambda *_: ())
+    monkeypatch.setattr(
+        lambda_module, "jurisdiction_condition_codes_from_rr", lambda *_: ()
+    )
     monkeypatch.setattr(
         lambda_module, "encounter_type_from_eicr", lambda *_: "ambulatory"
     )
@@ -655,7 +654,9 @@ def test_process_manifest_entry_sanitizes_each_processing_stage(
     monkeypatch.setattr(lambda_module, "get_before_actionable_record", lambda *_: None)
     eicr_tree = SimpleNamespace(getroot=lambda: object())
     monkeypatch.setattr(lambda_module, "get_object_xml_tree", lambda *_: eicr_tree)
-    monkeypatch.setattr(lambda_module, "condition_codes_from_rr", lambda *_: ())
+    monkeypatch.setattr(
+        lambda_module, "jurisdiction_condition_codes_from_rr", lambda *_: ()
+    )
     monkeypatch.setattr(
         lambda_module, "encounter_type_from_eicr", lambda *_: "ambulatory"
     )
@@ -731,7 +732,6 @@ def test_process_sqs_record_propagates_completion_write_infra_error(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     configure_manifest_record(monkeypatch, lambda_module)
-    condition = ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006")
     result = make_result(
         make_change(
             ChangeType.ADDED,
@@ -739,8 +739,7 @@ def test_process_sqs_record_propagates_completion_write_infra_error(
         )
     )
 
-    def process_entry(_bucket, _persistence_id, _entry, _index, condition_counts):
-        condition_counts[condition] += 1
+    def process_entry(_bucket, _persistence_id, _entry, _index):
         return result
 
     monkeypatch.setattr(lambda_module, "process_manifest_entry", process_entry)
@@ -759,7 +758,7 @@ def test_process_sqs_record_propagates_completion_write_infra_error(
     assert stats.changes_total == 0
     assert stats.section_change_counts == {}
     assert stats.encounter_counts == {}
-    assert stats.documents_processed_by_condition == {}
+    assert stats.jurisdiction_conditions_processed == {}
     assert all(
         record.message not in {"document_processed", "xml_change"}
         for record in caplog.records
