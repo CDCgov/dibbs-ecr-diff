@@ -65,6 +65,16 @@ OUTPUT_PREFIX = os.environ.get("OUTPUT_PREFIX", "DIDOutputV2/")
 COMPLETE_PREFIX = os.environ.get("COMPLETE_PREFIX", "DIDCompleteV2/")
 
 
+def get_entry_authors_enabled() -> bool:
+    """Read whether this deployment should emit body-level authors."""
+    value = os.environ.get("DID_ENTRY_AUTHORS_ENABLED", "true").strip().lower()
+
+    if value not in {"true", "false"}:
+        raise ValueError("DID_ENTRY_AUTHORS_ENABLED must be 'true' or 'false'")
+
+    return value == "true"
+
+
 @cache
 def get_did_configuration() -> Configuration:
     """Load configuration as a cached return value."""
@@ -306,6 +316,7 @@ def get_augmented_eicr(
         run=augmentation_run,
         jurisdiction_id=jurisdiction_id,
         diff_output=diff_output,
+        entry_authors_enabled=get_entry_authors_enabled(),
     )
 
     return etree.tostring(

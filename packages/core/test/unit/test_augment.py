@@ -85,7 +85,11 @@ def _make_empty_diff_output() -> DiffOutput:
 # =============================================================================
 
 
-def test_augment_eicr_in_place_adds_template_id(eicr_1_root_v3_1_1: etree.Element):
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
+def test_augment_eicr_in_place_adds_template_id(
+    eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
+):
     """
     The eICR augmentation templateId should be added before the document id.
     """
@@ -95,6 +99,7 @@ def test_augment_eicr_in_place_adds_template_id(eicr_1_root_v3_1_1: etree.Elemen
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -106,7 +111,11 @@ def test_augment_eicr_in_place_adds_template_id(eicr_1_root_v3_1_1: etree.Elemen
     assert template_ids[0].get("extension") == "2025-11-01"
 
 
-def test_augment_eicr_in_place_replaces_document_id(eicr_1_root_v3_1_1: etree.Element):
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
+def test_augment_eicr_in_place_replaces_document_id(
+    eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
+):
     """
     The document id should be replaced with the derived augmented eICR
     id (seeded from the input eICR's id and the jurisdiction),
@@ -128,6 +137,7 @@ def test_augment_eicr_in_place_replaces_document_id(eicr_1_root_v3_1_1: etree.El
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -137,8 +147,10 @@ def test_augment_eicr_in_place_replaces_document_id(eicr_1_root_v3_1_1: etree.El
     assert doc_id.get("assigningAuthorityName") == "document-differencing"
 
 
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
 def test_augment_eicr_in_place_replaces_set_id_and_version(
     eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
 ):
     """
     setId should get the derived augmented eICR setId (seeded from the
@@ -164,6 +176,7 @@ def test_augment_eicr_in_place_replaces_set_id_and_version(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -181,8 +194,11 @@ def test_augment_eicr_in_place_replaces_set_id_and_version(
     [_make_empty_diff_output(), None],
     ids=["empty_diff_output", "none_diff_output"],
 )
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
 def test_augment_eicr_in_place_adds_author(
-    eicr_1_root_v3_1_1: etree.Element, diff_output
+    eicr_1_root_v3_1_1: etree.Element,
+    diff_output,
+    entry_authors_enabled: bool,
 ):
     """
     A new author should be added with the v4 shape:
@@ -201,6 +217,7 @@ def test_augment_eicr_in_place_adds_author(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
         diff_output=diff_output,
     )
 
@@ -253,7 +270,11 @@ def test_augment_eicr_in_place_adds_author(
     assert function_code.get("codeSystemName") == "eCRDataAugmentation"
 
 
-def test_augment_eicr_in_place_adds_related_document(eicr_1_root_v3_1_1: etree.Element):
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
+def test_augment_eicr_in_place_adds_related_document(
+    eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
+):
     """
     For an original-input eICR, exactly one relatedDocument sibling
     should be added with typeCode XFRM. Its parentDocument should
@@ -281,6 +302,7 @@ def test_augment_eicr_in_place_adds_related_document(eicr_1_root_v3_1_1: etree.E
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -307,8 +329,10 @@ def test_augment_eicr_in_place_adds_related_document(eicr_1_root_v3_1_1: etree.E
     assert parent_version.get("value") == original_version.get("value")
 
 
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
 def test_augment_eicr_in_place_replaces_effective_time(
     eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
 ):
     """
     effectiveTime should be replaced with the augmentation timestamp.
@@ -319,6 +343,7 @@ def test_augment_eicr_in_place_replaces_effective_time(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -795,14 +820,17 @@ def test_derive_augmented_rr_setid_distinct_from_eicr_setid():
 # =============================================================================
 
 
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
 def test_augment_eicr_flags_no_changes(
     eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
 ):
     augment_eicr_in_place(
         eicr_1_root_v3_1_1,
         _make_run(),
         diff_output=_make_empty_diff_output(),
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
     )
 
     diff_authors = [
@@ -833,8 +861,10 @@ def test_augment_eicr_flags_no_changes(
     assert function_code.get("code") == "did-no-change"
 
 
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
 def test_augment_eicr_flags_no_actionable_changes(
     eicr_1_root_v3_1_1: etree.Element,
+    entry_authors_enabled: bool,
 ):
     inactionable_change = Change(
         changeType=ChangeType.ADDED,
@@ -865,6 +895,7 @@ def test_augment_eicr_flags_no_actionable_changes(
         _make_run(),
         diff_output=diff_output,
         jurisdiction_id=_TEST_JURISDICTION_ID,
+        entry_authors_enabled=entry_authors_enabled,
     )
 
     diff_authors = [
@@ -893,6 +924,41 @@ def test_augment_eicr_flags_no_actionable_changes(
     function_code = authors_with_function_code[0].find("hl7:functionCode", NAMESPACES)
     assert function_code is not None
     assert function_code.get("code") == "did-no-actionable-change"
+
+
+@pytest.mark.parametrize("entry_authors_enabled", [True, False])
+def test_augment_eicr_flags_actionable_header_changes(
+    eicr_1_root_v3_1_1: etree._Element,
+    entry_authors_enabled: bool,
+) -> None:
+    """Header changes receive a marker with either body-author setting."""
+    diff_output = _make_empty_diff_output()
+    diff_output.hasDetectedChanges = True
+    diff_output.hasActionableChanges = True
+    diff_output.changes = [
+        Change(
+            changeType=ChangeType.UPDATED,
+            xpath="/hl7:ClinicalDocument/hl7:recordTarget",
+            xpathDocumentId="document-id",
+            isActionable=True,
+            isHeaderLevel=True,
+            augmentation_anchor_node=find_one(eicr_1_root_v3_1_1, "hl7:recordTarget"),
+        )
+    ]
+
+    augment_eicr_in_place(
+        eicr_1_root_v3_1_1,
+        _make_run(),
+        jurisdiction_id=_TEST_JURISDICTION_ID,
+        diff_output=diff_output,
+        entry_authors_enabled=entry_authors_enabled,
+    )
+
+    header_markers = eicr_1_root_v3_1_1.xpath(
+        "hl7:author/hl7:functionCode[@code='did-update-detected']",
+        namespaces=NAMESPACES,
+    )
+    assert len(header_markers) == 1
 
 
 # NOTE:

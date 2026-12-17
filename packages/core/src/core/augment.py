@@ -249,6 +249,8 @@ def augment_eicr_in_place(
     diff_output: DiffOutput | None,
     tool_code: str = DIFF_TOOL_CODE,
     tool_display: str = DIFF_TOOL_DISPLAY,
+    *,
+    entry_authors_enabled: bool = True,
 ) -> AugmentedResult:
     """Apply document-level augmentation to an eICR.
 
@@ -305,7 +307,12 @@ def augment_eicr_in_place(
     _add_related_document(eicr_root, original)
 
     # STEP 9: add entry level diff info
-    _process_diff_output_changes(diff_output, run.augmentation_time, eicr_root)
+    _process_diff_output_changes(
+        diff_output,
+        run.augmentation_time,
+        eicr_root,
+        entry_authors_enabled=entry_authors_enabled,
+    )
 
     return augmented_result
 
@@ -732,7 +739,11 @@ def _insert_related_document(doc_root: _Element, related_doc: _Element) -> None:
 
 
 def _process_diff_output_changes(
-    diff_output: DiffOutput | None, timestamp: str, eicr_root: _Element
+    diff_output: DiffOutput | None,
+    timestamp: str,
+    eicr_root: _Element,
+    *,
+    entry_authors_enabled: bool = True,
 ) -> None:
     """Adds entry-level augmentation (if able) to each change from the diff output.
 
@@ -772,6 +783,12 @@ def _process_diff_output_changes(
             anchor, change.isHeaderLevel
         )
         if author_allowed_element is None:
+            continue
+
+        if not entry_authors_enabled and any(
+            ancestor.tag == hl7_clark_tag("structuredBody")
+            for ancestor in author_allowed_element.iterancestors()
+        ):
             continue
 
         function_code = _get_function_code_for_change(change)
