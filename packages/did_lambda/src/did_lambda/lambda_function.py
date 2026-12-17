@@ -22,6 +22,7 @@ from core.augment import (
 from core.configurations import load_configuration
 from core.datetime_utils import get_current_datetime
 from core.models import Configuration
+from core.xml_utils import _xpath_first_attribute_value
 from lxml import etree
 from lxml.etree import ElementTree
 
@@ -199,6 +200,7 @@ def process_manifest_entry(
             source_key=entry.rr,
             fallback_basename="RR.xml",
         )
+        augmented_set_id: str | None = None
 
     if is_remainder_rr:
         with processing_stage("output_write", persistence_id_with_index):
@@ -232,8 +234,10 @@ def process_manifest_entry(
                 eicr_root, augmentation_run, jurisdiction_id, diff_output
             )
             augmented_rr = get_augmented_rr(rr_tree, augmentation_run, jurisdiction_id)
-            # TODO
-            augmented_set_id = "output-set-id"
+            augmented_set_id = _xpath_first_attribute_value(
+                eicr_root,
+                "./hl7:setId/@root",
+            )
 
         with processing_stage("output_write", persistence_id_with_index):
             eicr_out_key = get_did_output_key(

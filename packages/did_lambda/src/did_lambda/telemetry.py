@@ -31,7 +31,7 @@ class DocumentTelemetry:
 
     persistence_id_with_index: str
     input_set_id: str
-    output_set_id: str
+    output_set_id: str | None
     version_number: int
     encounter_type: str
     unique_condition_count: int = 0

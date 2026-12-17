@@ -22,6 +22,7 @@ from did_lambda.telemetry_helpers import (
     make_persistence_id_with_index,
 )
 from did_lambda.utils import ApplicationError, InfraError
+from lxml import etree
 
 from .helpers import (
     emitted_metrics,
@@ -472,7 +473,11 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = make_entry()
-    eicr_root = object()
+    eicr_root = etree.fromstring(
+        b'<ClinicalDocument xmlns="urn:hl7-org:v3">'
+        b'<setId root="output-set-id"/>'
+        b"</ClinicalDocument>"
+    )
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     augmentation_run = object()
@@ -561,7 +566,12 @@ def test_process_manifest_entry_counts_reported_changes_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = make_entry()
-    eicr_tree = SimpleNamespace(getroot=lambda: object())
+    eicr_root = etree.fromstring(
+        b'<ClinicalDocument xmlns="urn:hl7-org:v3">'
+        b'<setId root="output-set-id"/>'
+        b"</ClinicalDocument>"
+    )
+    eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     before_tree = object()
     changes = (
@@ -612,7 +622,12 @@ def test_process_manifest_entry_propagates_final_write_failure(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     entry = make_entry()
-    eicr_tree = SimpleNamespace(getroot=lambda: object())
+    eicr_root = etree.fromstring(
+        b'<ClinicalDocument xmlns="urn:hl7-org:v3">'
+        b'<setId root="output-set-id"/>'
+        b"</ClinicalDocument>"
+    )
+    eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     monkeypatch.setattr(lambda_module, "get_before_actionable_record", lambda *_: None)
     monkeypatch.setattr(
         lambda_module,
