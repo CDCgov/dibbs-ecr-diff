@@ -33,6 +33,8 @@ def make_result(
     encounter_type: str = "ambulatory",
     unique_condition_count: int = 0,
     version_number: int = 1,
+    input_set_id: str = "input-set-id",
+    output_set_id: str = "output-set-id",
 ) -> ManifestEntryResult:
     """Build a representative successful manifest-entry result."""
     change_counts = Counter(change.changeType for change in changes)
@@ -41,7 +43,7 @@ def make_result(
         output_file=DIDOutputFile(
             eicr="DIDOutputV2/2026/id/jurisdiction/eicr.xml",
             rr="DIDOutputV2/2026/id/jurisdiction/rr.xml",
-            setId="set-id",
+            setId=input_set_id,
             versionNumber=version_number,
             jurisdictions=["TX"],
             is_actionable=True,
@@ -49,6 +51,8 @@ def make_result(
         changes=changes,
         telemetry=DocumentTelemetry(
             persistence_id_with_index="2026/id:0",
+            input_set_id=input_set_id,
+            output_set_id=output_set_id,
             version_number=version_number,
             encounter_type=encounter_type,
             unique_condition_count=unique_condition_count,

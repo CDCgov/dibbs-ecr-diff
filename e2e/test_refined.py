@@ -36,8 +36,10 @@ def test_refined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
 
     # snapshot assertions
     assert uploader.read_object(complete_manifest.key) == snapshot
-    for index, type, object_key in complete_manifest.iter_output_keys():
-        assert uploader.read_object(object_key) == snapshot(name=f"file_{index}_{type}")
+
+    for index, file_type, object_key in complete_manifest.iter_output_keys():
+        content = uploader.read_for_snapshot(object_key, file_type)
+        assert content == snapshot(name=f"file_{index}_{file_type}")
 
 
 def test_invalid_eicr_results_in_skip_behavior(

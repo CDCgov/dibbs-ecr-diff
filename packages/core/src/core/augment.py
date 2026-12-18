@@ -54,9 +54,15 @@ DIFF_CHANGE_AUG_TEMPLATE_EXT: Final[str] = "2025-11-01"
 # DETERMINISTIC SEEDING FOR AUGMENTED DOCUMENT IDENTIFIERS
 # =============================================================================
 #
-# deterministic UUIDv5-based augmented identifiers; seed string shape:
+# All augmented identifiers use UUIDv5 with DIFF_DETERMINISTIC_NS and these seeds:
 #
-#     {jurisdiction_id}|{prefix:}{source}
+#     eICR id:    {jurisdiction_id}|{original_eicr_id_root}
+#     RR id:      {jurisdiction_id}|{original_rr_id_root}
+#     eICR setId: eicr-setid:{original_eicr_setid_root}
+#     RR setId:   rr-setid:{original_eicr_setid_root}
+#
+# Both setId seeds use the original eICR's setId root and exclude jurisdiction,
+# preserving stream identity when the jurisdiction list changes.
 #
 # IMPORTANT:
 # the namespace UUID, the seed prefix labels, the field separator,
@@ -100,26 +106,22 @@ def _derive_augmented_rr_id(original_rr_id_root: str, jurisdiction_id: str) -> s
 
 def _derive_augmented_eicr_setid(
     original_eicr_setid_root: str,
-    jurisdiction_id: str,
 ) -> str:
     """Deterministic setId for the augmented eICR."""
     return str(
         uuid.uuid5(
             DIFF_DETERMINISTIC_NS,
-            f"{jurisdiction_id}{_SEED_FIELD_SEPARATOR}"
             f"{_SEED_PREFIX_EICR_SETID}:{original_eicr_setid_root}",
         )
     )
 
 
-def _derive_augmented_rr_setid(
-    original_eicr_setid_root: str, jurisdiction_id: str
-) -> str:
+def _derive_augmented_rr_setid(original_eicr_setid_root: str) -> str:
     """Deterministic setId for the augmented RR.
 
     Seeds from the original *eICR's* setId, not the RR's. This gives
     PHAs pair recoverability — the augmented RR's setId is derivable
-    from eICR-side identity alone (plus the jurisdiction).
+    from eICR-side identity alone.
 
     See the augmentation guide §"Why both setIds seed from the eICR's
     setId" for rationale.
@@ -127,7 +129,6 @@ def _derive_augmented_rr_setid(
     return str(
         uuid.uuid5(
             DIFF_DETERMINISTIC_NS,
-            f"{jurisdiction_id}{_SEED_FIELD_SEPARATOR}"
             f"{_SEED_PREFIX_RR_SETID}:{original_eicr_setid_root}",
         )
     )
@@ -254,14 +255,17 @@ def augment_eicr_in_place(
     diff_output: DiffOutput | None,
     tool_code: str = DIFF_TOOL_CODE,
     tool_display: str = DIFF_TOOL_DISPLAY,
+    *,
+    entry_authors_enabled: bool = True,
 ) -> AugmentedResult:
     """Apply document-level augmentation to an eICR.
 
     Mutates `eicr_root` in place. Implements the eICR Data
     Augmentation Header template (Vol 2 §1.1).
 
-    Augmented identifiers are derived inline from the input eICR's
-    own id/setId attributes and the jurisdiction.
+    The document id derives from the input eICR's id root and the jurisdiction.
+    The setId derives from the original eICR's setId root captured in run,
+    using the "eicr-setid:" prefix independently of jurisdiction.
 
     tool_code and tool_display default to Difference in Docs's identity from
     the Data Augmentation Tool value set (Vol 2 Table 2). Production
@@ -278,7 +282,6 @@ def augment_eicr_in_place(
     )
     augmented_eicr_setid_root = _derive_augmented_eicr_setid(
         original_eicr_setid_root=run.original_eicr_setid_root,
-        jurisdiction_id=jurisdiction_id,
     )
 
     # STEP 2: add eICR augmentation templateId (CONF:5573-18/19/20)
@@ -311,7 +314,12 @@ def augment_eicr_in_place(
     _add_related_document(eicr_root, original)
 
     # STEP 9: add entry level diff info
-    _process_diff_output_changes(diff_output, run.augmentation_time, eicr_root)
+    _process_diff_output_changes(
+        diff_output,
+        run.augmentation_time,
+        eicr_root,
+        entry_authors_enabled=entry_authors_enabled,
+    )
 
     return augmented_result
 
@@ -354,8 +362,7 @@ def augment_rr_in_place(
         jurisdiction_id=jurisdiction_id,
     )
     augmented_rr_setid_root = _derive_augmented_rr_setid(
-        original_eicr_setid_root=run.original_eicr_setid_root,
-        jurisdiction_id=jurisdiction_id,
+        original_eicr_setid_root=run.original_eicr_setid_root
     )
 
     # STEP 2: add RR augmentation templateId (CONF:5573-66/80/81)
@@ -739,7 +746,11 @@ def _insert_related_document(doc_root: _Element, related_doc: _Element) -> None:
 
 
 def _process_diff_output_changes(
-    diff_output: DiffOutput | None, timestamp: str, eicr_root: _Element
+    diff_output: DiffOutput | None,
+    timestamp: str,
+    eicr_root: _Element,
+    *,
+    entry_authors_enabled: bool = True,
 ) -> None:
     """Adds entry-level augmentation (if able) to each change from the diff output.
 
@@ -779,6 +790,12 @@ def _process_diff_output_changes(
             anchor, change.isHeaderLevel
         )
         if author_allowed_element is None:
+            continue
+
+        if not entry_authors_enabled and any(
+            ancestor.tag == hl7_clark_tag("structuredBody")
+            for ancestor in author_allowed_element.iterancestors()
+        ):
             continue
 
         function_code = _get_function_code_for_change(change)

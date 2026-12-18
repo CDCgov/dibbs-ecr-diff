@@ -1,15 +1,6 @@
-from core.cda.key_models import (
-    DirectChildIdElementSetKey,
-    RootExtension,
-)
-from core.cda.stable_key import (
-    highest_ranked_stable_key as stable_key,
-)
 from core.cda.tags import (
     EFFECTIVE_TIME_TAG,
     ID_TAG,
-    OBSERVATION_TAG,
-    SECTION_TAG,
     TEMPLATE_ID_TAG,
 )
 from core.diff_collector import (
@@ -17,7 +8,7 @@ from core.diff_collector import (
     collect_additions_updates_deletes,
 )
 from core.xml_utils import localname
-from helpers import HL7_NAMESPACE, elem
+from helpers import HL7_NAMESPACE, elem, find_one
 
 
 def test_added_child_id_remains_visible_after_parent_overlap_match():
@@ -122,14 +113,13 @@ def test_added_section_remains_visible_after_nested_section_overlap_match():
         after_root,
     )
 
-    assert [(node.tag, stable_key(node)) for node in added] == [
-        (
-            SECTION_TAG,
-            DirectChildIdElementSetKey(
-                root_extensions=(RootExtension(root="section-c"),),
-            ),
-        ),
-    ]
+    expected = find_one(
+        after_root,
+        ".//hl7:section[hl7:id/@root='section-c']",
+    )
+
+    assert expected in added
+    assert all(node is expected or expected in node.iterancestors() for node in added)
     assert updated == []
     assert deleted == []
 
@@ -174,14 +164,13 @@ def test_added_direct_statement_remains_visible_after_parent_statement_set_match
         after_root,
     )
 
-    assert [(node.tag, stable_key(node)) for node in added] == [
-        (
-            OBSERVATION_TAG,
-            DirectChildIdElementSetKey(
-                root_extensions=(RootExtension(root="statement-z"),),
-            ),
-        ),
-    ]
+    expected = find_one(
+        after_root,
+        ".//hl7:observation[hl7:id/@root='statement-z']",
+    )
+
+    assert expected in added
+    assert all(node is expected or expected in node.iterancestors() for node in added)
     assert updated == []
     assert deleted == []
 

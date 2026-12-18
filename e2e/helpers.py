@@ -176,6 +176,31 @@ class Uploader:
 
         return input_manifest, complete_manifest, persistence_id
 
+    def read_for_snapshot(self, key: str, file_type: str) -> str:
+        """Exclude this run's DiD body authors from eICR snapshots."""
+        content = self.read_object(key)
+
+        if file_type != "eicr":
+            return content
+
+        root = etree.fromstring(content.encode(), parser)
+
+        authors = root.xpath(
+            "./hl7:component/hl7:structuredBody//hl7:author["
+            "hl7:assignedAuthor/hl7:assignedAuthoringDevice/"
+            "hl7:softwareName[@code='document-differencing'] and "
+            "hl7:time/@value = /hl7:ClinicalDocument/hl7:effectiveTime/@value"
+            "]",
+            namespaces={"hl7": HL7_NAMESPACE},
+        )
+
+        for author in authors:
+            author.getparent().remove(author)
+
+        return etree.tostring(
+            root, pretty_print=True, xml_declaration=True, encoding="utf-8"
+        ).decode()
+
     def _wait_for_manifest(self, key: str, persistence_id: str) -> ManifestMetadata:
         """Wait for a manifest and return its metadata."""
         self.s3.get_waiter("object_exists").wait(

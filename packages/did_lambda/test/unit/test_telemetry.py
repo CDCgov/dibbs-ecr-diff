@@ -26,6 +26,8 @@ from .helpers import (
 def test_document_telemetry_exposes_only_expected_fields() -> None:
     assert tuple(field.name for field in fields(DocumentTelemetry)) == (
         "persistence_id_with_index",
+        "input_set_id",
+        "output_set_id",
         "version_number",
         "encounter_type",
         "unique_condition_count",
@@ -137,6 +139,10 @@ def test_logs_document_and_reported_changes(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level("INFO")
+
+    input_set_id = "input-set-id-123"
+    output_set_id = "augmented-set-id-456"
+
     result = make_result(
         make_change(
             ChangeType.UPDATED,
@@ -145,6 +151,8 @@ def test_logs_document_and_reported_changes(
         ),
         unique_condition_count=3,
         version_number=2,
+        input_set_id=input_set_id,
+        output_set_id=output_set_id,
     )
 
     log_doc_and_changes(result)
@@ -153,6 +161,8 @@ def test_logs_document_and_reported_changes(
         record for record in caplog.records if record.message == "document_processed"
     )
     assert vars(document_log)["persistence_id_with_index"] == "2026/id:0"
+    assert vars(document_log)["input_set_id"] == input_set_id
+    assert vars(document_log)["output_set_id"] == output_set_id
     assert vars(document_log)["version_number"] == 2
     assert vars(document_log)["unique_condition_count"] == 3
     assert vars(document_log)["changes_added"] == 0
@@ -164,6 +174,8 @@ def test_logs_document_and_reported_changes(
         record for record in caplog.records if record.message == "xml_change"
     )
     assert vars(change_log)["persistence_id_with_index"] == "2026/id:0"
+    assert vars(change_log)["input_set_id"] == input_set_id
+    assert vars(change_log)["output_set_id"] == output_set_id
     assert vars(change_log)["version_number"] == 2
     assert vars(change_log)["change_type"] == "UPDATED"
     assert vars(change_log)["change_path"] == "/hl7:ClinicalDocument/hl7:component"
