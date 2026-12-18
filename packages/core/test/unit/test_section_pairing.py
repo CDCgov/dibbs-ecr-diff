@@ -168,7 +168,6 @@ def in_section(n: int, rest: str = "") -> str:
 # ---------------------------------------------------------------------------
 
 
-@pending_168
 def test_regenerated_section_id_does_not_collapse_body():
     """One section's <id> changes; an unrelated section gains an entry.
 
@@ -197,7 +196,6 @@ def test_regenerated_section_id_does_not_collapse_body():
     }
 
 
-@pending_168
 def test_sections_pair_on_template_ids_when_every_section_id_is_regenerated():
     """All section ids change and the sections are reordered."""
     before = document(
@@ -220,7 +218,7 @@ def test_sections_pair_on_template_ids_when_every_section_id_is_regenerated():
     assert "/hl7:ClinicalDocument[1]/hl7:component[1]" not in result["added"]
 
 
-@pending_168
+# @pending_168
 def test_sections_pair_on_loinc_when_template_ids_are_replaced():
     """No section ids, and one section's templateId is swapped for another root.
 
@@ -249,7 +247,6 @@ def test_sections_pair_on_loinc_when_template_ids_are_replaced():
     }
 
 
-@pending_168
 def test_nested_sections_pair_within_their_parent():
     """A nested section's id changes. Today the body key includes nested ids."""
 
@@ -426,7 +423,6 @@ def add_section_ids(root: etree._Element, ids_by_title: dict[str, str]) -> None:
         )
 
 
-@pending_168
 def test_example_v2_to_v3_with_one_regenerated_section_id_still_finds_follow_up_visit():
     """The collapse experiment: Encounters' id changes, nothing else does."""
     before, after = load_example(2), load_example(3)

@@ -3,8 +3,13 @@ from collections.abc import Iterator
 from lxml import etree
 from lxml.etree import _Element
 
-from core.cda.tags import CLINICAL_DOCUMENT_TAG, COMPONENT_TAG
+from core.cda.tags import CLINICAL_DOCUMENT_TAG, COMPONENT_TAG, STRUCTURED_BODY_TAG
 from core.matching import match_children_ignore_order
+
+SINGLE_UNIT_CHILDREN = {
+    (CLINICAL_DOCUMENT_TAG, COMPONENT_TAG),
+    (COMPONENT_TAG, STRUCTURED_BODY_TAG),
+}
 
 
 def pair_children(
@@ -15,8 +20,7 @@ def pair_children(
 ) -> Iterator[tuple[etree._Element | None, etree._Element | None]]:
     """Doc string."""
     if (
-        child_tag == COMPONENT_TAG
-        and parent.tag == CLINICAL_DOCUMENT_TAG
+        (parent.tag, child_tag) in SINGLE_UNIT_CHILDREN
         and len(unmatched_before_sibling_elements) == 1
         and len(unmatched_after_sibling_elements) == 1
     ):
