@@ -12,7 +12,8 @@ bookkeeping does not appear as clinical/content changes.
 from lxml import etree
 
 from core.diff_types import AddedEntry, DeletedEntry, UpdatedEntry
-from core.matching import build_immediate_child_groups, match_children_ignore_order
+from core.matching import build_immediate_child_groups
+from core.section_pairing import pair_children
 from core.xml_utils import localname, normalize_text, xsi_clark_tag
 
 # ---------------------------------------------------------------------------
@@ -212,10 +213,16 @@ def collect_additions_updates_deletes(
         for tag in sorted(
             set(before_immediate_child_groups) | set(after_immediate_child_groups)
         ):
-            for before_child, after_child in match_children_ignore_order(
+            for before_child, after_child in pair_children(
                 before_immediate_child_groups.get(tag, []),
                 after_immediate_child_groups.get(tag, []),
+                before_node,
+                tag,
             ):
+                # for before_child, after_child in match_children_ignore_order(
+                #         before_immediate_child_groups.get(tag, []),
+                #         after_immediate_child_groups.get(tag, []),
+                # ):
                 recurse(before_child, after_child)
 
     recurse(before_root, after_root)

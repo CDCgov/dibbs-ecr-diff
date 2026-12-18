@@ -3,6 +3,7 @@
 from core.xml_utils import hl7_clark_tag
 
 CLINICAL_DOCUMENT_TAG = hl7_clark_tag("ClinicalDocument")
+COMPONENT_TAG = hl7_clark_tag("component")
 SET_ID_TAG = hl7_clark_tag("setId")
 SECTION_TAG = hl7_clark_tag("section")
 OBSERVATION_TAG = hl7_clark_tag("observation")
