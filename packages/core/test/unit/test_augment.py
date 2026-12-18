@@ -935,14 +935,16 @@ def test_augment_eicr_flags_actionable_header_changes(
     diff_output = _make_empty_diff_output()
     diff_output.hasDetectedChanges = True
     diff_output.hasActionableChanges = True
+    name_path = "hl7:recordTarget/hl7:patientRole/hl7:patient/hl7:name[1]"
     diff_output.changes = [
         Change(
             changeType=ChangeType.UPDATED,
-            xpath="/hl7:ClinicalDocument/hl7:recordTarget",
+            xpath=f"/hl7:ClinicalDocument/{name_path}",
             xpathDocumentId="document-id",
             isActionable=True,
             isHeaderLevel=True,
-            augmentation_anchor_node=find_one(eicr_1_root_v3_1_1, "hl7:recordTarget"),
+            augmentationFunctionCode="did-patient-name",
+            augmentation_anchor_node=find_one(eicr_1_root_v3_1_1, name_path),
         )
     ]
 
@@ -955,7 +957,7 @@ def test_augment_eicr_flags_actionable_header_changes(
     )
 
     header_markers = eicr_1_root_v3_1_1.xpath(
-        "hl7:author/hl7:functionCode[@code='did-update-detected']",
+        "hl7:author/hl7:functionCode[@code='did-patient-name']",
         namespaces=NAMESPACES,
     )
     assert len(header_markers) == 1

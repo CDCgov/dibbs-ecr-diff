@@ -4572,19 +4572,6 @@
                   </assignedAuthor>
                 </author>
                 <!-- Each vital sign should be its own component. Note that systolic and diastolic BP must be separate components-->
-                <author>
-                  <templateId root="2.16.840.1.113883.10.20.15.2.4.10" extension="2025-11-01"/>
-                  <functionCode code="did-update-detected" codeSystem="2.16.840.1.113883.10.20.15.2.7.1" codeSystemName="eCRDataAugmentation"/>
-                  <time value="20260101000000+0000"/>
-                  <assignedAuthor>
-                    <id nullFlavor="NA"/>
-                    <addr nullFlavor="NA"/>
-                    <telecom nullFlavor="NA"/>
-                    <assignedAuthoringDevice>
-                      <softwareName code="document-differencing" codeSystem="2.16.840.1.113883.10.20.15.2.7.1" codeSystemName="eCRDataAugmentation" displayName="Difference in Docs"/>
-                    </assignedAuthoringDevice>
-                  </assignedAuthor>
-                </author>
                 <component>
                   <observation classCode="OBS" moodCode="EVN">
                     <templateId root="2.16.840.1.113883.10.20.22.4.27"/>

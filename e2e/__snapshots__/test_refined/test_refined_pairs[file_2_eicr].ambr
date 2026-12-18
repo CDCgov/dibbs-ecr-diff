@@ -721,19 +721,6 @@
                 <statusCode code="active"/>
                 <!-- Adding required statusCode -->
                 <effectiveTime value="20250224"/>
-                <author>
-                  <templateId root="2.16.840.1.113883.10.20.15.2.4.10" extension="2025-11-01"/>
-                  <functionCode code="did-add-detected" codeSystem="2.16.840.1.113883.10.20.15.2.7.1" codeSystemName="eCRDataAugmentation"/>
-                  <time value="20260101000000+0000"/>
-                  <assignedAuthor>
-                    <id nullFlavor="NA"/>
-                    <addr nullFlavor="NA"/>
-                    <telecom nullFlavor="NA"/>
-                    <assignedAuthoringDevice>
-                      <softwareName code="document-differencing" codeSystem="2.16.840.1.113883.10.20.15.2.7.1" codeSystemName="eCRDataAugmentation" displayName="Difference in Docs"/>
-                    </assignedAuthoringDevice>
-                  </assignedAuthor>
-                </author>
                 <participant typeCode="LOC">
                   <participantRole classCode="SDLOC">
                     <code code="1184-0" codeSystem="2.16.840.1.113883.1.11.20275" codeSystemName="HealthcareServiceLocation" displayName="Telemedicine"/>

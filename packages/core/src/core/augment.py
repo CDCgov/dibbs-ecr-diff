@@ -54,9 +54,15 @@ DIFF_CHANGE_AUG_TEMPLATE_EXT: Final[str] = "2025-11-01"
 # DETERMINISTIC SEEDING FOR AUGMENTED DOCUMENT IDENTIFIERS
 # =============================================================================
 #
-# deterministic UUIDv5-based augmented identifiers; seed string shape:
+# All augmented identifiers use UUIDv5 with DIFF_DETERMINISTIC_NS and these seeds:
 #
-#     {jurisdiction_id}|{prefix:}{source}
+#     eICR id:    {jurisdiction_id}|{original_eicr_id_root}
+#     RR id:      {jurisdiction_id}|{original_rr_id_root}
+#     eICR setId: eicr-setid:{original_eicr_setid_root}
+#     RR setId:   rr-setid:{original_eicr_setid_root}
+#
+# Both setId seeds use the original eICR's setId root and exclude jurisdiction,
+# preserving stream identity when the jurisdiction list changes.
 #
 # IMPORTANT:
 # the namespace UUID, the seed prefix labels, the field separator,
@@ -257,8 +263,9 @@ def augment_eicr_in_place(
     Mutates `eicr_root` in place. Implements the eICR Data
     Augmentation Header template (Vol 2 §1.1).
 
-    Augmented identifiers are derived inline from the input eICR's
-    own id/setId attributes and the jurisdiction.
+    The document id derives from the input eICR's id root and the jurisdiction.
+    The setId derives from the original eICR's setId root captured in run,
+    using the "eicr-setid:" prefix independently of jurisdiction.
 
     tool_code and tool_display default to Difference in Docs's identity from
     the Data Augmentation Tool value set (Vol 2 Table 2). Production
