@@ -113,6 +113,7 @@ convention = "google"
 
 [tool.pytest.ini_options]
 pythonpath = [
+    ".",
     "packages/core/src",
     "packages/did_lambda/src",
     "packages/cli/src"

@@ -1,16 +1,16 @@
-from syrupy import SnapshotAssertion
+from syrupy.assertion import SnapshotAssertion
 
-from e2e.helpers import Pair, Uploader
+from e2e.helpers import FIXTURE_DIR, INVALID_FIXTURE_DIR, Pair, Uploader
 
 
 def test_refined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
     """Refined eICRs test case."""
     _input_manifest, complete_manifest, _persistence_id = uploader.send_manifest(
         [
-            Pair(eicr="example/1_eICR.xml", rr="example/1_RR.xml"),
-            Pair(eicr="example/2_eICR.xml", rr="example/2_RR.xml"),
-            Pair(eicr="example/3_eICR.xml", rr="example/3_RR.xml"),
-            Pair(eicr="example/4_eICR.xml", rr="example/4_RR.xml"),
+            Pair(eicr=f"{FIXTURE_DIR}/1_eICR.xml", rr=f"{FIXTURE_DIR}/1_RR.xml"),
+            Pair(eicr=f"{FIXTURE_DIR}/2_eICR.xml", rr=f"{FIXTURE_DIR}/2_RR.xml"),
+            Pair(eicr=f"{FIXTURE_DIR}/3_eICR.xml", rr=f"{FIXTURE_DIR}/3_RR.xml"),
+            Pair(eicr=f"{FIXTURE_DIR}/4_eICR.xml", rr=f"{FIXTURE_DIR}/4_RR.xml"),
         ]
     )
 
@@ -47,7 +47,12 @@ def test_invalid_eicr_results_in_skip_behavior(
 ) -> None:
     """Test DIDSkip behavior when there is an augmentation failure."""
     _, complete_manifest, _ = uploader.send_manifest(
-        [Pair(eicr="invalid/1_invalid_eICR.xml", rr="invalid/1_invalid_RR.xml")]
+        [
+            Pair(
+                eicr=f"{INVALID_FIXTURE_DIR}/1_invalid_eICR.xml",
+                rr=f"{INVALID_FIXTURE_DIR}/1_invalid_RR.xml",
+            )
+        ]
     )
 
     assert complete_manifest.did_skip is True

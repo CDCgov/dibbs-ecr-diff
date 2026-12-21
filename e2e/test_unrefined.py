@@ -1,6 +1,6 @@
 from syrupy import SnapshotAssertion
 
-from e2e.helpers import Pair, Uploader, UploadType
+from e2e.helpers import FIXTURE_DIR, Pair, Uploader, UploadType
 
 
 def test_unrefined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
@@ -9,8 +9,8 @@ def test_unrefined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> Non
     _, complete_manifest_1, _ = uploader.send_manifest(
         [
             Pair(
-                eicr="example/1_eICR.xml",
-                rr="example/1_RR.xml",
+                eicr=f"{FIXTURE_DIR}/1_eICR.xml",
+                rr=f"{FIXTURE_DIR}/1_RR.xml",
                 upload_type=UploadType.UNREFINED,
             )
         ]
@@ -20,8 +20,8 @@ def test_unrefined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> Non
     _, complete_manifest_2, _ = uploader.send_manifest(
         [
             Pair(
-                eicr="example/2_eICR.xml",
-                rr="example/2_RR.xml",
+                eicr=f"{FIXTURE_DIR}/2_eICR.xml",
+                rr=f"{FIXTURE_DIR}/2_RR.xml",
                 upload_type=UploadType.UNREFINED,
             ),
         ]

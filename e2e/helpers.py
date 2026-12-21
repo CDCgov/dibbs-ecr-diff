@@ -260,3 +260,14 @@ class Uploader:
             return etree.parse(path, parser).getroot()
         except etree.XMLSyntaxError as exc:
             raise E2EError(f"Invalid XML file: {path}") from exc
+
+
+def _find_repo_root(start: Path = Path(__file__)) -> Path:
+    for parent in [start.resolve(), *start.resolve().parents]:
+        if (parent / "docker").is_dir() and (parent / "packages").is_dir():
+            return parent
+    raise FileNotFoundError("Could not locate repository root")
+
+
+FIXTURE_DIR = _find_repo_root() / "assets" / "example"
+INVALID_FIXTURE_DIR = _find_repo_root() / "assets" / "invalid"
