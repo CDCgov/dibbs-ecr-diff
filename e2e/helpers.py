@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from dibbs_ecr.cda import HL7_NAMESPACE
+from dibbs_ecr.cda import HL7_NAMESPACE, HL7_NS
 from lxml import etree
 
 INPUT_PREFIX = "DIDInput/"
@@ -191,7 +191,7 @@ class Uploader:
             "hl7:softwareName[@code='document-differencing'] and "
             "hl7:time/@value = /hl7:ClinicalDocument/hl7:effectiveTime/@value"
             "]",
-            namespaces={"hl7": HL7_NAMESPACE},
+            namespaces=HL7_NS,
         )
 
         for author in authors:
