@@ -641,9 +641,11 @@ def test_process_manifest_entry_counts_reported_changes_once(
 ) -> None:
     entry = make_entry()
     eicr_root = etree.fromstring(
-        b'<ClinicalDocument xmlns="urn:hl7-org:v3">'
-        b'<setId root="output-set-id"/>'
-        b"</ClinicalDocument>"
+        b"""
+        <ClinicalDocument xmlns="urn:hl7-org:v3">
+            <setId root="output-set-id"/>
+        </ClinicalDocument>
+        """
     )
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
@@ -697,9 +699,11 @@ def test_process_manifest_entry_propagates_final_write_failure(
 ) -> None:
     entry = make_entry()
     eicr_root = etree.fromstring(
-        b'<ClinicalDocument xmlns="urn:hl7-org:v3">'
-        b'<setId root="output-set-id"/>'
-        b"</ClinicalDocument>"
+        b"""
+        <ClinicalDocument xmlns="urn:hl7-org:v3">
+            <setId root="output-set-id"/>
+        </ClinicalDocument>
+        """
     )
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     monkeypatch.setattr(lambda_module, "get_before_actionable_record", lambda *_: None)

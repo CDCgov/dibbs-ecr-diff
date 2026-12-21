@@ -29,6 +29,12 @@ DYNAMODB_TABLE = "e2e-did-eicr-record"
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
+@pytest.fixture(scope="session")
+def entry_authors_enabled() -> bool:
+    """Match the flag passed to Compose, which defaults to enabled."""
+    return os.getenv("DID_ENTRY_AUTHORS_ENABLED", "true").strip().lower() == "true"
+
+
 @pytest.fixture
 def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
     """Configure syrupy to use one snapshot file per assertion.

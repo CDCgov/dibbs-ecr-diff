@@ -176,8 +176,10 @@ class Uploader:
 
         return input_manifest, complete_manifest, persistence_id
 
-    def read_for_snapshot(self, key: str, file_type: str) -> str:
-        """Exclude this run's DiD body authors from eICR snapshots."""
+    def read_for_snapshot(
+        self, key: str, file_type: str, *, expect_entry_author: bool = False
+    ) -> str:
+        """Check this run's DiD body authors before excluding them from snapshots."""
         content = self.read_object(key)
 
         if file_type != "eicr":
@@ -194,6 +196,11 @@ class Uploader:
             namespaces=HL7_NS,
         )
 
+        if not expect_entry_author:
+            assert not authors, f"Unexpected DiD body author in {key}"
+            return content
+
+        assert authors, f"Missing DiD body author in {key}"
         for author in authors:
             author.getparent().remove(author)
 
