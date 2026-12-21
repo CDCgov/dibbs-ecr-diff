@@ -218,7 +218,6 @@ def test_sections_pair_on_template_ids_when_every_section_id_is_regenerated():
     assert "/hl7:ClinicalDocument[1]/hl7:component[1]" not in result["added"]
 
 
-# @pending_168
 def test_sections_pair_on_loinc_when_template_ids_are_replaced():
     """No section ids, and one section's templateId is swapped for another root.
 
@@ -296,14 +295,7 @@ def test_section_with_key_on_one_side_only_is_added():
     }
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "#168 AC vs ADR: the AC says ambiguous sections must not become added "
-        "wrappers, but the ADR says that only holds from Phase 1; in Phase 1a "
-        "today's matcher runs among them. Confirm scope with the ADR author."
-    ),
-)
+@pending_168
 def test_ambiguous_sections_are_not_reported_as_added_wrappers():
     """Two sections share a key (same templateId set and LOINC, no ids).
 

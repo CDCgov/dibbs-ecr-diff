@@ -9,10 +9,12 @@ from core.cda.tags import (
     COMPONENT_OF_TAG,
     COMPONENT_TAG,
     ENCOMPASSING_ENCOUNTER_TAG,
+    ID_TAG,
     PATIENT_ROLE_TAG,
     RECORD_TARGET_TAG,
     SECTION_TAG,
     STRUCTURED_BODY_TAG,
+    TEMPLATE_ID_TAG,
 )
 from core.matching import match_children_ignore_order
 
@@ -61,27 +63,33 @@ def pair_section_components(
     after_components: list[etree._Element],
 ) -> Iterator[tuple[etree._Element | None, etree._Element | None]]:
     """Pair section components."""
-    keyed_before_components = find_single_section_keyed_components(
-        before_components, get_section_code_key
-    )
-    keyed_after_components = find_single_section_keyed_components(
-        after_components, get_section_code_key
-    )
+    unpaired_before = list(before_components)
+    unpaired_after = list(after_components)
 
-    paired_before = []
-    paired_after = []
-    for key, keyed_before_component in keyed_before_components.items():
-        if key in keyed_after_components:
-            paired_before.append(keyed_before_component)
-            paired_after.append(keyed_after_components[key])
-            yield keyed_before_component, keyed_after_components[key]
+    for key_function in [
+        get_section_id_key,
+        get_section_template_key,
+        get_section_code_key,
+    ]:
+        keyed_before_components = find_single_section_keyed_components(
+            unpaired_before, key_function
+        )
+        keyed_after_components = find_single_section_keyed_components(
+            unpaired_after, key_function
+        )
 
-    unpaired_before_section = [c for c in before_components if c not in paired_before]
-    unpaired_after_section = [c for c in after_components if c not in paired_after]
+        paired_before = []
+        paired_after = []
+        for key, keyed_before_component in keyed_before_components.items():
+            if key in keyed_after_components:
+                paired_before.append(keyed_before_component)
+                paired_after.append(keyed_after_components[key])
+                yield keyed_before_component, keyed_after_components[key]
 
-    yield from match_children_ignore_order(
-        unpaired_before_section, unpaired_after_section
-    )
+        unpaired_before = [c for c in unpaired_before if c not in paired_before]
+        unpaired_after = [c for c in unpaired_after if c not in paired_after]
+
+    yield from match_children_ignore_order(unpaired_before, unpaired_after)
 
 
 def get_section_code_key(
@@ -101,6 +109,42 @@ def get_section_code_key(
     if code_system is None:
         return None
     return code_system, code
+
+
+def get_section_template_key(
+    element: _Element,
+) -> frozenset[str] | None:
+    """Get section template IDs."""
+    section = element.find(SECTION_TAG)
+    if section is None:
+        return None
+    section_template_ids = section.findall(TEMPLATE_ID_TAG)
+
+    roots_with_none = [template.get("root") for template in section_template_ids]
+    roots = {root for root in roots_with_none if root is not None}
+
+    if not roots:
+        return None
+
+    return frozenset(roots)
+
+
+def get_section_id_key(
+    element: _Element,
+) -> tuple[str, str | None] | None:
+    """Get section id."""
+    section = element.find(SECTION_TAG)
+    if section is None:
+        return None
+    section_id = section.find(ID_TAG)
+    if section_id is None:
+        return None
+    root = section_id.get("root")
+    if root is None:
+        return None
+    extension = section_id.get("extension")
+
+    return root, extension
 
 
 def find_single_section_keyed_components(
