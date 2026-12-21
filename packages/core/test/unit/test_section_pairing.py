@@ -334,7 +334,6 @@ PATIENT_ROLE = "/hl7:ClinicalDocument[1]/hl7:recordTarget[1]/hl7:patientRole[1]"
 ENCOUNTER = "/hl7:ClinicalDocument[1]/hl7:componentOf[1]/hl7:encompassingEncounter[1]"
 
 
-@pending_168
 def test_patient_pairs_when_every_patient_id_changes():
     """All patient ids change and the birth time changes.
 
@@ -352,7 +351,6 @@ def test_patient_pairs_when_every_patient_id_changes():
     assert PATIENT_ROLE not in result["deleted"]
 
 
-@pending_168
 def test_encounter_pairs_when_encounter_id_changes():
     """Only the encounter id changes; the end time does not.
 
