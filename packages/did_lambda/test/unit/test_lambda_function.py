@@ -551,6 +551,7 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
             <setId root="output-set-id"/>
         </ClinicalDocument>
         """
+    )
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     augmentation_run = object()
