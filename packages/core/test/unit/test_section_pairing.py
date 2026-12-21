@@ -4,23 +4,14 @@ Sections pair on section <id>, then the set of co-asserted templateId roots,
 then LOINC; today's matcher runs inside each section pair. Header
 pseudo-sections (patient, encounter) always pair. The body always pairs.
 
-Tests marked ``pending_168`` describe the target behavior and fail on today's
-whole-document matcher. They are strict xfails: once the implementation makes
-one pass, pytest reports XPASS as a failure, so remove the marker then.
 """
 
 from pathlib import Path
 
-import pytest
 from core.diff_collector import collect_additions_updates_deletes
 from core.paths import structural_xpath
 from helpers import HL7_NAMESPACE, elem
 from lxml import etree
-
-pending_168 = pytest.mark.xfail(
-    strict=True,
-    reason="ticket #168: section pairing and header pseudo-sections not implemented yet",
-)
 
 LOINC = "2.16.840.1.113883.6.1"
 
@@ -295,7 +286,6 @@ def test_section_with_key_on_one_side_only_is_added():
     }
 
 
-@pending_168
 def test_ambiguous_sections_are_not_reported_as_added_wrappers():
     """Two sections share a key (same templateId set and LOINC, no ids).
 

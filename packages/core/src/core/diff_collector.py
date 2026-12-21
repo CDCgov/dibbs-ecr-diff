@@ -219,10 +219,6 @@ def collect_additions_updates_deletes(
                 before_node,
                 tag,
             ):
-                # for before_child, after_child in match_children_ignore_order(
-                #         before_immediate_child_groups.get(tag, []),
-                #         after_immediate_child_groups.get(tag, []),
-                # ):
                 recurse(before_child, after_child)
 
     recurse(before_root, after_root)
