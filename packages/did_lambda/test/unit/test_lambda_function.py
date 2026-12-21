@@ -546,10 +546,11 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
 ) -> None:
     entry = make_entry()
     eicr_root = etree.fromstring(
-        b'<ClinicalDocument xmlns="urn:hl7-org:v3">'
-        b'<setId root="output-set-id"/>'
-        b"</ClinicalDocument>"
-    )
+        b"""
+        <ClinicalDocument xmlns="urn:hl7-org:v3">
+            <setId root="output-set-id"/>
+        </ClinicalDocument>
+        """
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     augmentation_run = object()
