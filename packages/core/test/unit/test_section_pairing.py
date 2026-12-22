@@ -55,12 +55,21 @@ def section(
     section_id: str | None = None,
     template_roots: tuple[str, ...] | None = None,
     body: str = "",
+    section_id_null_flavor: str | None = None,
 ) -> str:
     """Return a <component><section> wrapper, as it sits under structuredBody."""
     default_root, loinc_code = kind
     roots = template_roots if template_roots is not None else (default_root,)
     template_ids = "".join(f'<templateId root="{root}"/>' for root in roots)
-    id_element = f'<id root="{section_id}"/>' if section_id else ""
+    id_root = f'root="{section_id}"' if section_id else ""
+    null_flavor = (
+        f'nullFlavor="{section_id_null_flavor}"' if section_id_null_flavor else ""
+    )
+    id_element = (
+        f"<id {f'{id_root} {null_flavor}'}/>"
+        if section_id or section_id_null_flavor
+        else ""
+    )
     return f"""
       <component>
         <section>
@@ -164,7 +173,7 @@ def in_section(n: int, rest: str = "") -> str:
 
 
 # ---------------------------------------------------------------------------
-# Body collapse: the production bug
+# Body collapse
 # ---------------------------------------------------------------------------
 
 
@@ -272,6 +281,28 @@ def test_nested_sections_pair_within_their_parent():
         "added": [f"{nested}/hl7:entry[2]", f"{nested}/hl7:id[1]"],
         "updated": [],
         "deleted": [f"{nested}/hl7:id[1]"],
+    }
+
+
+def test_sections_do_not_pair_on_null_flavored_ids():
+    """Problems and Results each carry an unknown id under the same root, in different versions.
+
+    An unknown id isn't an identity, so each section pairs with its own kind; only the id moves.
+    """
+
+    before = document(
+        section(PROBLEMS, section_id="sec-results", section_id_null_flavor="UNK"),
+        section(RESULTS),
+    )
+    after = document(
+        section(PROBLEMS),
+        section(RESULTS, section_id="sec-results", section_id_null_flavor="UNK"),
+    )
+
+    assert diff(before, after) == {
+        "added": [in_section(2, "/hl7:id[1]")],
+        "updated": [],
+        "deleted": [in_section(1, "/hl7:id[1]")],
     }
 
 

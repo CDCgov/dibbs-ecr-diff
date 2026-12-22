@@ -139,6 +139,9 @@ def get_section_id_key(
     section_id = section.find(ID_TAG)
     if section_id is None:
         return None
+    null_flavor = section_id.get("nullFlavor")
+    if null_flavor is not None:
+        return None
     root = section_id.get("root")
     if root is None:
         return None
