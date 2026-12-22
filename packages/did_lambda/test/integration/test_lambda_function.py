@@ -1,7 +1,9 @@
 import json
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
 from did_lambda.utils import get_did_output_key
+from lxml import etree
 
 from .helpers import (
     MockS3InputFile,
@@ -349,9 +351,14 @@ def test_process_manifest_entry_with_remainder_rr(
         s3_client.get_object(Bucket=bucket_name, Key=eicr_out_key)
 
 
-def test_process_sqs_record_with_eicr_diff(s3_client, bucket_name, dynamodb_table):
+@pytest.mark.parametrize("setting", ["true", "false"])
+def test_process_sqs_record_with_eicr_diff(
+    s3_client, bucket_name, dynamodb_table, monkeypatch, setting
+):
     from did_lambda.lambda_function import process_sqs_record
     from did_lambda.telemetry import BatchProcessingStats
+
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", setting)
 
     eicr_set_id = "eicr-set-id-1"
     rr_set_id = "rr-set-id-1"
@@ -361,16 +368,20 @@ def test_process_sqs_record_with_eicr_diff(s3_client, bucket_name, dynamodb_tabl
         version_number=1,
         set_id=eicr_set_id,
         body="""
-          <component>
-            <section>
-              <entry>
-                <observation>
-                    <code code="75323-6"></code>
-                    <statusCode code="active" />
-                </observation>
-              </entry>
-            </section>
-          </component>
+            <component>
+                <structuredBody>
+                    <component>
+                        <section>
+                            <entry>
+                                <observation>
+                                    <code code="75323-6"></code>
+                                    <statusCode code="active" />
+                                </observation>
+                            </entry>
+                        </section>
+                    </component>
+                </structuredBody>
+            </component>
         """,
     )
 
@@ -396,16 +407,20 @@ def test_process_sqs_record_with_eicr_diff(s3_client, bucket_name, dynamodb_tabl
         version_number=2,
         set_id=eicr_set_id,
         body="""
-          <component>
-            <section>
-              <entry>
-                <observation>
-                    <code code="75323-6"></code>
-                    <statusCode code="completed" />
-                </observation>
-              </entry>
-            </section>
-          </component>
+            <component>
+                <structuredBody>
+                    <component>
+                        <section>
+                            <entry>
+                                <observation>
+                                    <code code="75323-6"></code>
+                                    <statusCode code="completed" />
+                                </observation>
+                            </entry>
+                        </section>
+                    </component>
+                </structuredBody>
+            </component>
         """,
     )
     rr_body_2 = build_doc(version_number=2, set_id=rr_set_id, body=RR_BODY)
@@ -447,6 +462,17 @@ def test_process_sqs_record_with_eicr_diff(s3_client, bucket_name, dynamodb_tabl
             )
             response = s3_client.get_object(Bucket=bucket_name, Key=output_key)
             assert response["ResponseMetadata"]["HTTPStatusCode"] == 200
+            if fallback_basename == "eICR.xml":
+                root = etree.fromstring(response["Body"].read())
+                body_authors = root.xpath(
+                    "./hl7:component/hl7:structuredBody//hl7:author["
+                    "hl7:assignedAuthor/hl7:assignedAuthoringDevice/"
+                    "hl7:softwareName[@code='document-differencing']]",
+                    namespaces=HL7_NS,
+                )
+                assert bool(body_authors) == (
+                    setting == "true" and manifest_file.versionNumber == 2
+                )
 
     # ensure records exist in DB
     record_1 = dynamodb_table.get_item(Key={"setId": eicr_set_id, "versionNumber": 1})[
@@ -462,6 +488,15 @@ def test_process_sqs_record_with_eicr_diff(s3_client, bucket_name, dynamodb_tabl
     assert record_2["comparedToVersion"] == 1
     assert record_2["isActionable"] is True
     assert record_2["s3KeyDiffOutput"] is not None
+
+    response = s3_client.get_object(
+        Bucket=bucket_name,
+        Key=record_2["s3KeyDiffOutput"],
+    )
+    diff = json.loads(response["Body"].read())
+
+    assert diff["hasActionableChanges"] is True
+    assert any(change["isActionable"] for change in diff["changes"])
 
     # ensure complete manifest was written
     for persistence_id in (persistence_id_1, persistence_id_2):

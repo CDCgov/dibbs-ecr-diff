@@ -3,7 +3,9 @@ from syrupy.assertion import SnapshotAssertion
 from e2e.helpers import FIXTURE_DIR, INVALID_FIXTURE_DIR, Pair, Uploader
 
 
-def test_refined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
+def test_refined_pairs(
+    uploader: Uploader, snapshot: SnapshotAssertion, entry_authors_enabled: bool
+) -> None:
     """Refined eICRs test case."""
     _input_manifest, complete_manifest, _persistence_id = uploader.send_manifest(
         [
@@ -36,8 +38,16 @@ def test_refined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
 
     # snapshot assertions
     assert uploader.read_object(complete_manifest.key) == snapshot
-    for index, type, object_key in complete_manifest.iter_output_keys():
-        assert uploader.read_object(object_key) == snapshot(name=f"file_{index}_{type}")
+
+    for index, file_type, object_key in complete_manifest.iter_output_keys():
+        # Only v2 (updated entry) and v3 (added entry) have eligible body changes.
+        has_body_change = complete_manifest.files[index].versionNumber in {2, 3}
+        content = uploader.read_for_snapshot(
+            object_key,
+            file_type,
+            expect_entry_author=entry_authors_enabled and has_body_change,
+        )
+        assert content == snapshot(name=f"file_{index}_{file_type}")
 
 
 def test_invalid_eicr_results_in_skip_behavior(

@@ -32,6 +32,8 @@ class DocumentTelemetry:
     """Document metadata available to telemetry consumers."""
 
     persistence_id_with_index: str
+    input_set_id: str
+    output_set_id: str | None
     version_number: int
     encounter_type: str
     jurisdiction_condition_codes: dict[str, set[str]]
@@ -152,6 +154,8 @@ def log_doc_and_changes(result: ManifestEntryResult) -> None:
     """Log one completed document and each of its reported changes."""
     doc_fields = {
         "persistence_id_with_index": result.telemetry.persistence_id_with_index,
+        "input_set_id": result.telemetry.input_set_id,
+        "output_set_id": result.telemetry.output_set_id,
         "version_number": result.telemetry.version_number,
     }
     logger.info(
