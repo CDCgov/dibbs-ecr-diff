@@ -136,7 +136,7 @@ def test_lambda_handler_rejects_multiple_manifests_before_processing(
         not in {
             "document_processed",
             "xml_change",
-            "jurisdiction_conditions_processed",
+            "reportable_conditions_by_jurisdiction",
         }
         for record in caplog.records
     )
@@ -182,7 +182,7 @@ def test_lambda_handler_emits_only_failure_metrics_for_failed_manifest(
         not in {
             "document_processed",
             "xml_change",
-            "jurisdiction_conditions_processed",
+            "reportable_conditions_by_jurisdiction",
         }
         for record in caplog.records
     )
@@ -242,7 +242,7 @@ def test_process_sqs_record_preserves_completion_manifest_schema(
     def write_completion(_bucket, _key, _body):
         assert stats.documents_processed == 0
         assert stats.encounter_counts == {}
-        assert stats.jurisdiction_conditions_processed == {}
+        assert stats.reportable_conditions_by_jurisdiction == {}
         assert all(
             record.message not in {"document_processed", "xml_change"}
             for record in caplog.records
@@ -257,7 +257,7 @@ def test_process_sqs_record_preserves_completion_manifest_schema(
     assert stats.documents_processed == 1
     assert stats.documents_failed == 0
     assert stats.encounter_counts == {"ambulatory": 1}
-    assert stats.jurisdiction_conditions_processed == {}
+    assert stats.reportable_conditions_by_jurisdiction == {}
     doc_log = next(
         record for record in caplog.records if record.message == "document_processed"
     )
@@ -359,7 +359,7 @@ def test_process_sqs_record_discards_pending_telemetry_on_entry_failure(
     assert stats.changes_total == 0
     assert stats.section_change_counts == {}
     assert stats.encounter_counts == {}
-    assert stats.jurisdiction_conditions_processed == {}
+    assert stats.reportable_conditions_by_jurisdiction == {}
 
     # should write the error manifest
     put_object.assert_called_once()
@@ -758,7 +758,7 @@ def test_process_sqs_record_propagates_completion_write_infra_error(
     assert stats.changes_total == 0
     assert stats.section_change_counts == {}
     assert stats.encounter_counts == {}
-    assert stats.jurisdiction_conditions_processed == {}
+    assert stats.reportable_conditions_by_jurisdiction == {}
     assert all(
         record.message not in {"document_processed", "xml_change"}
         for record in caplog.records

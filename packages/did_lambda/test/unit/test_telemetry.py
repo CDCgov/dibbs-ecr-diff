@@ -8,7 +8,7 @@ from did_lambda.telemetry import (
     BatchProcessingStats,
     DocumentTelemetry,
     ManifestEntryResult,
-    _log_jurisdiction_conditions_processed,
+    _log_reportable_conditions_processed_by_jurisdiction,
     _raise_application_error,
     _record_processing_metrics,
     log_doc_and_changes,
@@ -179,20 +179,20 @@ def test_logs_documents_processed_by_condition_without_document_fields(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     stats = BatchProcessingStats()
-    stats.jurisdiction_conditions_processed = {"JUR1": {"840539006"}}
+    stats.reportable_conditions_by_jurisdiction = {"JUR1": {"840539006"}}
     caplog.set_level("INFO")
 
-    _log_jurisdiction_conditions_processed(stats)
+    _log_reportable_conditions_processed_by_jurisdiction(stats)
 
     condition_log = next(
         record
         for record in caplog.records
-        if record.message == "jurisdiction_conditions_processed"
+        if record.message == "reportable_conditions_by_jurisdiction"
     )
     condition_fields = vars(condition_log)
-    assert condition_fields["condition_codes"] == ["840539006"]
+    assert condition_fields["reportable_condition_codes"] == ["840539006"]
     assert condition_fields["jurisdiction"] == "JUR1"
-    assert condition_fields["unique_condition_count"] == 1
+    assert condition_fields["unique_reportable_condition_count"] == 1
     assert "persistence_id_with_index" not in condition_fields
     assert "version_number" not in condition_fields
 

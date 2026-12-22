@@ -266,7 +266,7 @@ keys, Lambda events, raw set IDs, or clinical document IDs. The propagated
 exception is sanitized so sensitive exception content is not logged
 automatically.
 
-### `jurisdiction_conditions_processed`
+### `reportable_conditions_by_jurisdiction`
 
 Emitted once per jurisdiction with reportable conditions represented by documents in
 the completed manifest. These events are written when the handler exits.
@@ -274,8 +274,8 @@ the completed manifest. These events are written when the handler exits.
 | Field | Meaning |
 |---|---|
 | `jurisdiction` | Jurisdiction value extracted from the RR. |
-| `condition_codes` | Reportable SNOMED condition codes for that jurisdiction extracted from the RR. |
-| `unique_condition_count` | Number of unique reportable conditions for the jurisdiction. |
+| `reportable_condition_codes` | Reportable SNOMED condition codes for that jurisdiction extracted from the RR. |
+| `unique_reportable_condition_count` | Number of unique reportable conditions for the jurisdiction. |
 
 These events deliberately contain no `persistence_id_with_index`, version
 number, or other document-level identifier. However, batch-level condition

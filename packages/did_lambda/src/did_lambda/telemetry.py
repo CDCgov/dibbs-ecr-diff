@@ -72,7 +72,9 @@ class BatchProcessingStats:
     changes_deleted: int = 0
     section_change_counts: Counter[str] = field(default_factory=Counter)
     encounter_counts: Counter[str] = field(default_factory=Counter)
-    jurisdiction_conditions_processed: dict[str, set[str]] = field(default_factory=dict)
+    reportable_conditions_by_jurisdiction: dict[str, set[str]] = field(
+        default_factory=dict
+    )
 
     def record_document_processed(self, result: ManifestEntryResult) -> None:
         """Add a successfully processed document and its reported changes."""
@@ -106,7 +108,7 @@ def batch_telemetry() -> Generator[BatchProcessingStats]:
         yield stats
     finally:
         _record_processing_metrics(stats)
-        _log_jurisdiction_conditions_processed(stats)
+        _log_reportable_conditions_processed_by_jurisdiction(stats)
 
 
 @contextmanager
@@ -254,20 +256,22 @@ def _record_processing_metrics(stats: BatchProcessingStats) -> None:
             encounter_metric.add_dimension(name="encounter_type", value=encounter_type)
 
 
-def _log_jurisdiction_conditions_processed(stats: BatchProcessingStats) -> None:
-    """Log unique condition codes processed per jurisdiction without manifest-entry identifiers.
+def _log_reportable_conditions_processed_by_jurisdiction(
+    stats: BatchProcessingStats,
+) -> None:
+    """Log unique reportable condition codes processed per jurisdiction without manifest-entry identifiers.
 
     These batch records remain temporally linkable in the shared Lambda log stream;
     their longer-term privacy boundary is pending external guidance.
     """
     for jurisdiction, condition_codes in sorted(
-        stats.jurisdiction_conditions_processed.items()
+        stats.reportable_conditions_by_jurisdiction.items()
     ):
         logger.info(
-            "jurisdiction_conditions_processed",
+            "reportable_conditions_by_jurisdiction",
             extra={
                 "jurisdiction": jurisdiction,
-                "condition_codes": sorted(condition_codes),
-                "unique_condition_count": len(condition_codes),
+                "reportable_condition_codes": sorted(condition_codes),
+                "unique_reportable_condition_count": len(condition_codes),
             },
         )
