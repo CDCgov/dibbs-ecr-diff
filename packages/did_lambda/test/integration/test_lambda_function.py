@@ -1,7 +1,9 @@
 import json
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
 from did_lambda.utils import get_did_output_key
+from lxml import etree
 
 from .helpers import (
     MockS3InputFile,
@@ -422,6 +424,17 @@ def test_process_sqs_record_with_eicr_diff(
             )
             response = s3_client.get_object(Bucket=bucket_name, Key=output_key)
             assert response["ResponseMetadata"]["HTTPStatusCode"] == 200
+            if fallback_basename == "eICR.xml":
+                root = etree.fromstring(response["Body"].read())
+                body_authors = root.xpath(
+                    "./hl7:component/hl7:structuredBody//hl7:author["
+                    "hl7:assignedAuthor/hl7:assignedAuthoringDevice/"
+                    "hl7:softwareName[@code='document-differencing']]",
+                    namespaces=HL7_NS,
+                )
+                assert bool(body_authors) == (
+                    setting == "true" and manifest_file.versionNumber == 2
+                )
 
     # ensure records exist in DB
     record_1 = dynamodb_table.get_item(Key={"setId": eicr_set_id, "versionNumber": 1})[

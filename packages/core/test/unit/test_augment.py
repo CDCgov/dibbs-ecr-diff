@@ -89,17 +89,18 @@ def _make_empty_diff_output() -> DiffOutput:
 def test_augment_eicr_in_place_adds_template_id(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     The eICR augmentation templateId should be added before the document id.
     """
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
 
     run = _make_run()
     augment_eicr_in_place(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -115,12 +116,14 @@ def test_augment_eicr_in_place_adds_template_id(
 def test_augment_eicr_in_place_replaces_document_id(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     The document id should be replaced with the derived augmented eICR
     id (seeded from the input eICR's id and the jurisdiction),
     with assigningAuthorityName set to the tool code.
     """
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
 
     original_eicr_id = eicr_1_root_v3_1_1.find("hl7:id", NAMESPACES)
     assert original_eicr_id is not None
@@ -137,7 +140,6 @@ def test_augment_eicr_in_place_replaces_document_id(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -151,12 +153,14 @@ def test_augment_eicr_in_place_replaces_document_id(
 def test_augment_eicr_in_place_replaces_set_id_and_version(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     setId should get the derived augmented eICR setId (seeded from the
     run's original_eicr_setid_root, which the pipeline supplies from
     the source eICR) and versionNumber should inherit from the run.
     """
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
 
     # the run's original_eicr_setid_root is what the pipeline would
     # have captured off the source eICR — point the test run at the
@@ -176,7 +180,6 @@ def test_augment_eicr_in_place_replaces_set_id_and_version(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -199,6 +202,7 @@ def test_augment_eicr_in_place_adds_author(
     eicr_1_root_v3_1_1: etree.Element,
     diff_output,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     A new author should be added with the v4 shape:
@@ -207,6 +211,7 @@ def test_augment_eicr_in_place_adds_author(
       - id, addr, telecom each have nullFlavor="NA"
       - templateId and functionCode to show DID detected no changes
     """
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
 
     run = _make_run()
 
@@ -217,7 +222,6 @@ def test_augment_eicr_in_place_adds_author(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
         diff_output=diff_output,
     )
 
@@ -274,6 +278,7 @@ def test_augment_eicr_in_place_adds_author(
 def test_augment_eicr_in_place_adds_related_document(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     For an original-input eICR, exactly one relatedDocument sibling
@@ -281,6 +286,7 @@ def test_augment_eicr_in_place_adds_related_document(
     contain the original document's id, setId, and versionNumber, with
     assigningAuthorityName="original-document" on both id and setId.
     """
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
 
     # capture the original identity before augmentation
     original_id = eicr_1_root_v3_1_1.find("hl7:id", NAMESPACES)
@@ -302,7 +308,6 @@ def test_augment_eicr_in_place_adds_related_document(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -333,17 +338,18 @@ def test_augment_eicr_in_place_adds_related_document(
 def test_augment_eicr_in_place_replaces_effective_time(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     effectiveTime should be replaced with the augmentation timestamp.
     """
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
 
     run = _make_run()
     augment_eicr_in_place(
         eicr_1_root_v3_1_1,
         run,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
         diff_output=_make_empty_diff_output(),
     )
 
@@ -824,13 +830,14 @@ def test_derive_augmented_rr_setid_distinct_from_eicr_setid():
 def test_augment_eicr_flags_no_changes(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
     augment_eicr_in_place(
         eicr_1_root_v3_1_1,
         _make_run(),
         diff_output=_make_empty_diff_output(),
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
     )
 
     diff_authors = [
@@ -865,7 +872,9 @@ def test_augment_eicr_flags_no_changes(
 def test_augment_eicr_flags_no_actionable_changes(
     eicr_1_root_v3_1_1: etree.Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ):
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
     inactionable_change = Change(
         changeType=ChangeType.ADDED,
         xpath="",
@@ -895,7 +904,6 @@ def test_augment_eicr_flags_no_actionable_changes(
         _make_run(),
         diff_output=diff_output,
         jurisdiction_id=_TEST_JURISDICTION_ID,
-        entry_authors_enabled=entry_authors_enabled,
     )
 
     diff_authors = [
@@ -930,8 +938,10 @@ def test_augment_eicr_flags_no_actionable_changes(
 def test_augment_eicr_flags_actionable_header_changes(
     eicr_1_root_v3_1_1: etree._Element,
     entry_authors_enabled: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Header changes receive a marker with either body-author setting."""
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", str(entry_authors_enabled).lower())
     diff_output = _make_empty_diff_output()
     diff_output.hasDetectedChanges = True
     diff_output.hasActionableChanges = True
@@ -953,7 +963,6 @@ def test_augment_eicr_flags_actionable_header_changes(
         _make_run(),
         jurisdiction_id=_TEST_JURISDICTION_ID,
         diff_output=diff_output,
-        entry_authors_enabled=entry_authors_enabled,
     )
 
     header_markers = eicr_1_root_v3_1_1.xpath(

@@ -9,7 +9,6 @@ from core.augment import AugmentedResult, augment_eicr_in_place, create_augmenta
 from core.configurations import load_configuration
 from core.models import Configuration, DiffingOptions, DiffOutput
 from core.performance import measure_time
-from core.settings import get_entry_authors_enabled
 from lxml import etree
 
 DEFAULT_CONFIGURATION_FILE = "aphl_baseline.json"
@@ -49,7 +48,6 @@ def run_diff(opts: DiffingOptions, config: Configuration) -> DiffArtifacts:
         augmentation_run,
         jurisdiction_id=jurisdiction_id,
         diff_output=diff_output,
-        entry_authors_enabled=get_entry_authors_enabled(),
     )
     return DiffArtifacts(
         augmented_eicr=augmented_eicr_result,

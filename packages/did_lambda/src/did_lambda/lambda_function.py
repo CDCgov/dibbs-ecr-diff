@@ -22,7 +22,6 @@ from core.augment import (
 from core.configurations import load_configuration
 from core.datetime_utils import get_current_datetime
 from core.models import Configuration
-from core.settings import get_entry_authors_enabled
 from core.xml_utils import _xpath_first_attribute_value
 from lxml import etree
 from lxml.etree import ElementTree
@@ -307,7 +306,6 @@ def get_augmented_eicr(
         run=augmentation_run,
         jurisdiction_id=jurisdiction_id,
         diff_output=diff_output,
-        entry_authors_enabled=get_entry_authors_enabled(),
     )
 
     return etree.tostring(

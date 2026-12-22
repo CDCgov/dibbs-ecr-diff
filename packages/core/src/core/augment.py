@@ -12,6 +12,7 @@ from core.cda.xsd_sequence import (
 )
 from core.datetime_utils import get_current_datetime
 from core.models import Change, ChangeType, DiffOutput
+from core.settings import get_entry_authors_enabled
 from core.xml_utils import (
     hl7_clark_tag,
 )
@@ -255,8 +256,6 @@ def augment_eicr_in_place(
     diff_output: DiffOutput | None,
     tool_code: str = DIFF_TOOL_CODE,
     tool_display: str = DIFF_TOOL_DISPLAY,
-    *,
-    entry_authors_enabled: bool = True,
 ) -> AugmentedResult:
     """Apply document-level augmentation to an eICR.
 
@@ -266,6 +265,8 @@ def augment_eicr_in_place(
     The document id derives from the input eICR's id root and the jurisdiction.
     The setId derives from the original eICR's setId root captured in run,
     using the "eicr-setid:" prefix independently of jurisdiction.
+
+    Body-level diff authors are controlled by DID_ENTRY_AUTHORS_ENABLED.
 
     tool_code and tool_display default to Difference in Docs's identity from
     the Data Augmentation Tool value set (Vol 2 Table 2). Production
@@ -314,12 +315,7 @@ def augment_eicr_in_place(
     _add_related_document(eicr_root, original)
 
     # STEP 9: add entry level diff info
-    _process_diff_output_changes(
-        diff_output,
-        run.augmentation_time,
-        eicr_root,
-        entry_authors_enabled=entry_authors_enabled,
-    )
+    _process_diff_output_changes(diff_output, run.augmentation_time, eicr_root)
 
     return augmented_result
 
@@ -749,8 +745,6 @@ def _process_diff_output_changes(
     diff_output: DiffOutput | None,
     timestamp: str,
     eicr_root: _Element,
-    *,
-    entry_authors_enabled: bool = True,
 ) -> None:
     """Adds entry-level augmentation (if able) to each change from the diff output.
 
@@ -759,6 +753,8 @@ def _process_diff_output_changes(
         - if the change does not have an appropriate element that can accept author
         (i.e. recordTarget cannot accept author directly)
     """
+    entry_authors_enabled = get_entry_authors_enabled()
+
     # Handle zero changes detected
     if diff_output is None or len(diff_output.changes) == 0:
         no_change_author = _create_diff_author_element(

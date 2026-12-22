@@ -7,7 +7,6 @@ from unittest.mock import ANY, Mock, call
 
 import pytest
 from core import ChangeType
-from core.augment import AugmentationRun
 from did_lambda.models import (
     DIDInputFile,
     DIDInputManifest,
@@ -108,39 +107,6 @@ def assert_safe_processing_failure(
     for sensitive_value in SENSITIVE_TEST_VALUES:
         assert sensitive_value not in caplog.text
         assert sensitive_value not in escaped_traceback
-
-
-@pytest.mark.parametrize(("setting", "expected"), [("true", True), ("false", False)])
-def test_get_augmented_eicr_forwards_entry_author_setting(
-    lambda_module,
-    monkeypatch: pytest.MonkeyPatch,
-    setting: str,
-    expected: bool,
-) -> None:
-    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", setting)
-    eicr_root = etree.fromstring(b'<ClinicalDocument xmlns="urn:hl7-org:v3"/>')
-    augmentation_run = AugmentationRun(
-        augmentation_time="20260325120000+0000",
-        version_number="1",
-        original_eicr_setid_root="input-set-id",
-    )
-    augment_eicr = Mock()
-    monkeypatch.setattr(lambda_module, "augment_eicr_in_place", augment_eicr)
-
-    lambda_module.get_augmented_eicr(
-        eicr_root,
-        augmentation_run,
-        jurisdiction_id="TX",
-        diff_output=None,
-    )
-
-    augment_eicr.assert_called_once_with(
-        eicr_root=eicr_root,
-        run=augmentation_run,
-        jurisdiction_id="TX",
-        diff_output=None,
-        entry_authors_enabled=expected,
-    )
 
 
 def test_lambda_handler_rejects_multiple_manifests_before_processing(
