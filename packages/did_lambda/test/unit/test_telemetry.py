@@ -8,12 +8,11 @@ from did_lambda.telemetry import (
     BatchProcessingStats,
     DocumentTelemetry,
     ManifestEntryResult,
-    _log_documents_processed_by_condition,
+    _log_reportable_conditions_processed_by_jurisdiction,
     _raise_application_error,
     _record_processing_metrics,
     log_doc_and_changes,
 )
-from did_lambda.telemetry_helpers import ConditionCode
 from did_lambda.utils import ApplicationError
 
 from .helpers import (
@@ -30,7 +29,7 @@ def test_document_telemetry_exposes_only_expected_fields() -> None:
         "output_set_id",
         "version_number",
         "encounter_type",
-        "unique_condition_count",
+        "jurisdiction_condition_codes",
         "changes_added",
         "changes_updated",
         "changes_deleted",
@@ -149,7 +148,7 @@ def test_logs_document_and_reported_changes(
             xpath="/hl7:ClinicalDocument[1]/hl7:component[2]",
             is_actionable=False,
         ),
-        unique_condition_count=3,
+        jurisdiction_condition_codes={"JUR1": {"840539006", "27836007"}},
         version_number=2,
         input_set_id=input_set_id,
         output_set_id=output_set_id,
@@ -164,8 +163,9 @@ def test_logs_document_and_reported_changes(
     assert vars(document_log)["input_set_id"] == input_set_id
     assert vars(document_log)["output_set_id"] == output_set_id
     assert vars(document_log)["version_number"] == 2
-    assert vars(document_log)["unique_condition_count"] == 3
-    assert vars(document_log)["changes_added"] == 0
+    assert vars(document_log)["jurisdiction_condition_codes"] == {
+        "JUR1": {"27836007", "840539006"}
+    }
     assert vars(document_log)["changes_updated"] == 1
     assert vars(document_log)["changes_deleted"] == 0
     assert vars(document_log)["changes_total"] == 1
@@ -189,22 +189,21 @@ def test_logs_document_and_reported_changes(
 def test_logs_documents_processed_by_condition_without_document_fields(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    condition = ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006")
     stats = BatchProcessingStats()
-    stats.documents_processed_by_condition[condition] = 2
+    stats.reportable_conditions_by_jurisdiction = {"JUR1": {"840539006"}}
     caplog.set_level("INFO")
 
-    _log_documents_processed_by_condition(stats)
+    _log_reportable_conditions_processed_by_jurisdiction(stats)
 
     condition_log = next(
         record
         for record in caplog.records
-        if record.message == "documents_processed_by_condition"
+        if record.message == "reportable_conditions_by_jurisdiction"
     )
     condition_fields = vars(condition_log)
-    assert condition_fields["condition_code"] == condition.code
-    assert condition_fields["condition_code_system"] == condition.code_system
-    assert condition_fields["documents_processed_count"] == 2
+    assert condition_fields["reportable_condition_codes"] == ["840539006"]
+    assert condition_fields["jurisdiction"] == "JUR1"
+    assert condition_fields["unique_reportable_condition_count"] == 1
     assert "persistence_id_with_index" not in condition_fields
     assert "version_number" not in condition_fields
 

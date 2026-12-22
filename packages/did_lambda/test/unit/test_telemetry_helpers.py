@@ -4,10 +4,9 @@ from uuid import UUID
 import pytest
 from core import Change, ChangeType
 from did_lambda.telemetry_helpers import (
-    ConditionCode,
     change_path_for_logging,
-    condition_codes_from_rr,
     encounter_type_from_eicr,
+    jurisdiction_condition_codes_from_rr,
     make_persistence_id_with_index,
 )
 from lxml import etree
@@ -40,39 +39,166 @@ def test_extracts_unique_coded_conditions_from_rr_condition_observations() -> No
         etree.fromstring(
             b"""
             <ClinicalDocument xmlns="urn:hl7-org:v3">
-              <observation>
-                <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
-                <value code="43692000" codeSystem="2.16.840.1.113883.6.96"/>
-              </observation>
-              <observation>
-                <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
-                <value code="43692000" codeSystem="2.16.840.1.113883.6.96"/>
-              </observation>
-              <observation>
-                <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
-                <value code="840539006" codeSystem="2.16.840.1.113883.6.96"/>
-              </observation>
-              <observation>
-                <templateId root="unrelated-template"/>
-                <value code="sensitive-unrelated-code" codeSystem="unknown"/>
-              </observation>
-              <observation>
-                <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
-                <value code="missing-code-system"/>
-              </observation>
-              <observation>
-                <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
-                <value code="patient name" codeSystem="not-an-oid"/>
-              </observation>
+                <component>
+                    <section>
+                        <code code="55112-7"/>
+                        <entry>
+                            <organizer>
+                                <code code="RR11"/>
+                                <!-- All conditions are under the same jurisdiction for simplicity -->
+                                <component>
+                                    <observation>
+                                        <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
+                                        <value codeSystem="2.16.840.1.113883.6.96"
+                                            code="840539006"
+                                            displayName="COVID-19"/>
+                                        <entryRelationship>
+                                            <organizer>
+                                                <participant>
+                                                    <participantRole>
+                                                        <id extension="JUR1" root="2.16.840.1.113883.4.6"/>
+                                                        <code code="RR7" />
+                                                    </participantRole>
+                                                </participant>
+                                                <component>
+                                                    <observation>
+                                                        <code code="RR1"/>
+                                                        <value code="RRVS1"/>
+                                                    </observation>
+                                                </component>
+                                            </organizer>
+                                        </entryRelationship>
+                                    </observation>
+                                </component>
+                                <!-- Duplicate condition -->
+                                <component>
+                                    <observation>
+                                        <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
+                                        <value codeSystem="2.16.840.1.113883.6.96"
+                                            code="840539006"
+                                            displayName="COVID-19"/>
+                                        <entryRelationship>
+                                            <organizer>
+                                                <participant>
+                                                    <participantRole>
+                                                        <id extension="JUR1" root="2.16.840.1.113883.4.6"/>
+                                                        <code code="RR7" />
+                                                    </participantRole>
+                                                </participant>
+                                                <component>
+                                                    <observation>
+                                                        <code code="RR1"/>
+                                                        <value code="RRVS1"/>
+                                                    </observation>
+                                                </component>
+                                            </organizer>
+                                        </entryRelationship>
+                                    </observation>
+                                </component>
+                                <!-- Different condition -->
+                                <component>
+                                    <observation>
+                                        <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
+                                        <value codeSystem="2.16.840.1.113883.6.96"
+                                            code="27836007"
+                                            displayName="Pertussis"/>
+                                        <entryRelationship>
+                                            <organizer>
+                                                <participant>
+                                                    <participantRole>
+                                                        <id extension="JUR1" root="2.16.840.1.113883.4.6"/>
+                                                        <code code="RR7" />
+                                                    </participantRole>
+                                                </participant>
+                                                <component>
+                                                    <observation>
+                                                        <code code="RR1"/>
+                                                        <value code="RRVS1"/>
+                                                    </observation>
+                                                </component>
+                                            </organizer>
+                                        </entryRelationship>
+                                    </observation>
+                                </component>
+                            </organizer>
+                        </entry>
+                    </section>
+                </component>
             </ClinicalDocument>
             """
         )
     )
 
-    assert condition_codes_from_rr(rr_tree) == (
-        ConditionCode(code_system="2.16.840.1.113883.6.96", code="43692000"),
-        ConditionCode(code_system="2.16.840.1.113883.6.96", code="840539006"),
+    assert jurisdiction_condition_codes_from_rr(rr_tree) == {
+        "JUR1": {"840539006", "27836007"}
+    }
+
+
+def test_extracts_conditions_with_RRVS1_determination_from_rr_condition_observations() -> (
+    None
+):
+    rr_tree = etree.ElementTree(
+        etree.fromstring(
+            b"""
+            <ClinicalDocument xmlns="urn:hl7-org:v3">
+                <component>
+                    <section>
+                        <code code="55112-7"/>
+                        <entry>
+                            <organizer>
+                                <code code="RR11"/>
+                                <component>
+                                    <observation>
+                                        <templateId root="2.16.840.1.113883.10.20.15.2.3.12"/>
+                                        <value codeSystem="2.16.840.1.113883.6.96"
+                                            code="840539006"
+                                            displayName="COVID-19"/>
+                                        <!-- JUR1 not reportable -->
+                                        <entryRelationship>
+                                            <organizer>
+                                                <participant>
+                                                    <participantRole>
+                                                        <id extension="JUR1" root="2.16.840.1.113883.4.6"/>
+                                                        <code code="RR7" />
+                                                    </participantRole>
+                                                </participant>
+                                                <component>
+                                                    <observation>
+                                                        <code code="RR1"/>
+                                                        <value code="RRVS2"/>
+                                                    </observation>
+                                                </component>
+                                            </organizer>
+                                        </entryRelationship>
+                                        <!-- JUR2 reportable -->
+                                        <entryRelationship>
+                                            <organizer>
+                                                <participant>
+                                                    <participantRole>
+                                                        <id extension="JUR2" root="2.16.840.1.113883.4.6"/>
+                                                        <code code="RR7" />
+                                                    </participantRole>
+                                                </participant>
+                                                <component>
+                                                    <observation>
+                                                        <code code="RR1"/>
+                                                        <value code="RRVS1"/>
+                                                    </observation>
+                                                </component>
+                                            </organizer>
+                                        </entryRelationship>
+                                    </observation>
+                                </component>
+                            </organizer>
+                        </entry>
+                    </section>
+                </component>
+            </ClinicalDocument>
+            """
+        )
     )
+
+    assert jurisdiction_condition_codes_from_rr(rr_tree) == {"JUR2": {"840539006"}}
 
 
 @pytest.mark.parametrize(

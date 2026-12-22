@@ -13,7 +13,9 @@ from aws_lambda_powertools.metrics import MetricUnit, single_metric
 from core import Change
 
 from .models import DIDOutputFile
-from .telemetry_helpers import ConditionCode, change_path_for_logging
+from .telemetry_helpers import (
+    change_path_for_logging,
+)
 from .utils import ApplicationError, InfraError
 
 ENVIRONMENT = os.environ.get("ENV", "production")
@@ -34,7 +36,7 @@ class DocumentTelemetry:
     output_set_id: str | None
     version_number: int
     encounter_type: str
-    unique_condition_count: int = 0
+    jurisdiction_condition_codes: dict[str, set[str]]
     changes_added: int = field(kw_only=True)
     changes_updated: int = field(kw_only=True)
     changes_deleted: int = field(kw_only=True)
@@ -72,8 +74,8 @@ class BatchProcessingStats:
     changes_deleted: int = 0
     section_change_counts: Counter[str] = field(default_factory=Counter)
     encounter_counts: Counter[str] = field(default_factory=Counter)
-    documents_processed_by_condition: Counter[ConditionCode] = field(
-        default_factory=Counter
+    reportable_conditions_by_jurisdiction: dict[str, set[str]] = field(
+        default_factory=dict
     )
 
     def record_document_processed(self, result: ManifestEntryResult) -> None:
@@ -108,7 +110,7 @@ def batch_telemetry() -> Generator[BatchProcessingStats]:
         yield stats
     finally:
         _record_processing_metrics(stats)
-        _log_documents_processed_by_condition(stats)
+        _log_reportable_conditions_processed_by_jurisdiction(stats)
 
 
 @contextmanager
@@ -160,7 +162,7 @@ def log_doc_and_changes(result: ManifestEntryResult) -> None:
         "document_processed",
         extra={
             **doc_fields,
-            "unique_condition_count": result.telemetry.unique_condition_count,
+            "jurisdiction_condition_codes": result.telemetry.jurisdiction_condition_codes,
             "changes_added": result.telemetry.changes_added,
             "changes_updated": result.telemetry.changes_updated,
             "changes_deleted": result.telemetry.changes_deleted,
@@ -258,20 +260,22 @@ def _record_processing_metrics(stats: BatchProcessingStats) -> None:
             encounter_metric.add_dimension(name="encounter_type", value=encounter_type)
 
 
-def _log_documents_processed_by_condition(stats: BatchProcessingStats) -> None:
-    """Log documents processed by condition without manifest-entry identifiers.
+def _log_reportable_conditions_processed_by_jurisdiction(
+    stats: BatchProcessingStats,
+) -> None:
+    """Log unique reportable condition codes processed per jurisdiction without manifest-entry identifiers.
 
     These batch records remain temporally linkable in the shared Lambda log stream;
     their longer-term privacy boundary is pending external guidance.
     """
-    for condition, documents_processed_count in sorted(
-        stats.documents_processed_by_condition.items()
+    for jurisdiction, condition_codes in sorted(
+        stats.reportable_conditions_by_jurisdiction.items()
     ):
         logger.info(
-            "documents_processed_by_condition",
+            "reportable_conditions_by_jurisdiction",
             extra={
-                "condition_code": condition.code,
-                "condition_code_system": condition.code_system,
-                "documents_processed_count": documents_processed_count,
+                "jurisdiction": jurisdiction,
+                "reportable_condition_codes": sorted(condition_codes),
+                "unique_reportable_condition_count": len(condition_codes),
             },
         )

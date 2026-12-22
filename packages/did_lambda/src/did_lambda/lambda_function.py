@@ -48,9 +48,8 @@ from .telemetry import (
     track_manifest,
 )
 from .telemetry_helpers import (
-    ConditionCode,
-    condition_codes_from_rr,
     encounter_type_from_eicr,
+    jurisdiction_condition_codes_from_rr,
     make_persistence_id_with_index,
 )
 from .utils import (
@@ -110,7 +109,6 @@ def process_sqs_record(record: SQSRecord, stats: BatchProcessingStats) -> None:
 
     did_complete_output_files: list[DIDOutputFile] = []
     pending_results: list[ManifestEntryResult] = []
-    pending_condition_counts: Counter[ConditionCode] = Counter()
 
     try:
         with processing_stage("manifest_load"):
@@ -123,7 +121,6 @@ def process_sqs_record(record: SQSRecord, stats: BatchProcessingStats) -> None:
                     persistence_id,
                     entry,
                     index,
-                    pending_condition_counts,
                 )
 
             pending_results.append(result)
@@ -147,7 +144,6 @@ def process_sqs_record(record: SQSRecord, stats: BatchProcessingStats) -> None:
     for result in pending_results:
         stats.record_document_processed(result)
         log_doc_and_changes(result)
-    stats.documents_processed_by_condition.update(pending_condition_counts)
 
 
 def write_complete_manifest(
@@ -170,7 +166,6 @@ def process_manifest_entry(
     persistence_id: str,
     entry: DIDInputFile,
     index: int,
-    documents_processed_by_condition: Counter[ConditionCode] | None = None,
 ) -> ManifestEntryResult:
     """Process a single DID input manifest entry."""
     persistence_id_with_index = make_persistence_id_with_index(persistence_id, index)
@@ -191,7 +186,7 @@ def process_manifest_entry(
         eicr_tree = get_object_xml_tree(bucket_name, entry.eicr)
         rr_tree = get_object_xml_tree(bucket_name, entry.rr)
         encounter_type = encounter_type_from_eicr(eicr_tree)
-        condition_codes = condition_codes_from_rr(rr_tree)
+        jurisdiction_condition_codes = jurisdiction_condition_codes_from_rr(rr_tree)
 
         eicr_out_key: str | None = None
         rr_out_key = get_did_output_key(
@@ -281,16 +276,14 @@ def process_manifest_entry(
                 persistence_id_with_index=persistence_id_with_index,
                 input_set_id=input_set_id,
                 output_set_id=augmented_set_id,
+                jurisdiction_condition_codes=jurisdiction_condition_codes,
                 version_number=version_number,
                 encounter_type=encounter_type,
-                unique_condition_count=len(condition_codes),
                 changes_added=change_counts[ChangeType.ADDED],
                 changes_updated=change_counts[ChangeType.UPDATED],
                 changes_deleted=change_counts[ChangeType.DELETED],
             ),
         )
-        if documents_processed_by_condition is not None:
-            documents_processed_by_condition.update(condition_codes)
         return result
 
 

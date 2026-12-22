@@ -31,12 +31,16 @@ def make_change(
 def make_result(
     *changes: Change,
     encounter_type: str = "ambulatory",
-    unique_condition_count: int = 0,
+    jurisdiction_condition_codes: dict[str, set[str]] | None = None,
     version_number: int = 1,
     input_set_id: str = "input-set-id",
     output_set_id: str = "output-set-id",
 ) -> ManifestEntryResult:
     """Build a representative successful manifest-entry result."""
+    condition_codes = (
+        {} if jurisdiction_condition_codes is None else jurisdiction_condition_codes
+    )
+
     change_counts = Counter(change.changeType for change in changes)
 
     return ManifestEntryResult(
@@ -54,8 +58,8 @@ def make_result(
             input_set_id=input_set_id,
             output_set_id=output_set_id,
             version_number=version_number,
+            jurisdiction_condition_codes=condition_codes,
             encounter_type=encounter_type,
-            unique_condition_count=unique_condition_count,
             changes_added=change_counts[ChangeType.ADDED],
             changes_updated=change_counts[ChangeType.UPDATED],
             changes_deleted=change_counts[ChangeType.DELETED],

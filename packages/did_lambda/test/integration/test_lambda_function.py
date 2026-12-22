@@ -15,6 +15,44 @@ from .helpers import (
 COMPLETE_PREFIX = "DIDCompleteV2/"
 OUTPUT_PREFIX = "DIDOutputV2/"
 
+RR_BODY = """
+<component>
+    <section>
+        <code code="55112-7" />
+        <entry>
+            <organizer>
+                <code code="RR11" />
+                <!-- All conditions are under the same jurisdiction for simplicity -->
+                <component>
+                    <observation>
+                        <templateId root="2.16.840.1.113883.10.20.15.2.3.12" />
+                        <value codeSystem="2.16.840.1.113883.6.96"
+                            code="840539006"
+                            displayName="COVID-19" />
+                        <entryRelationship>
+                            <organizer>
+                                <participant>
+                                    <participantRole>
+                                        <id extension="JUR1" root="2.16.840.1.113883.4.6" />
+                                        <code code="RR7" />
+                                    </participantRole>
+                                </participant>
+                                <component>
+                                    <observation>
+                                        <code code="RR1" />
+                                        <value code="RRVS1" />
+                                    </observation>
+                                </component>
+                            </organizer>
+                        </entryRelationship>
+                    </observation>
+                </component>
+            </organizer>
+        </entry>
+    </section>
+</component>
+"""
+
 
 def test_lambda_handler_preserves_pipeline_and_emits_success_telemetry(
     s3_client,
@@ -32,7 +70,7 @@ def test_lambda_handler_preserves_pipeline_and_emits_success_telemetry(
         input_files=[
             MockS3InputFile(
                 eicr_body=build_doc(1, eicr_set_id),
-                rr_body=build_doc(1, "rr-set-id-handler"),
+                rr_body=build_doc(1, "rr-set-id-handler", RR_BODY),
                 set_id=eicr_set_id,
                 version_number=1,
             )
@@ -97,7 +135,7 @@ def test_lambda_handler_preserves_pipeline_and_emits_success_telemetry(
     )
     document_fields = vars(document_log)
     assert document_fields["version_number"] == 1
-    assert document_fields["unique_condition_count"] == 0
+    assert document_fields["jurisdiction_condition_codes"] == {"JUR1": {"840539006"}}
     assert document_fields["persistence_id_with_index"] == f"{persistence_id}:0"
     assert document_fields["changes_added"] == 0
     assert document_fields["changes_updated"] == 0
@@ -122,7 +160,7 @@ def test_lambda_handler_identifies_each_manifest_entry_by_persistence_id_and_ind
         input_files=[
             MockS3InputFile(
                 eicr_body=build_doc(1, set_id),
-                rr_body=build_doc(1, f"rr-{set_id}"),
+                rr_body=build_doc(1, f"rr-{set_id}", RR_BODY),
                 set_id=set_id,
                 version_number=1,
             )
@@ -156,7 +194,7 @@ def test_process_manifest_entry_with_single_file(
     version_number = 1
 
     eicr_body = build_doc(version_number, eicr_set_id)
-    rr_body = build_doc(version_number, "rr-set-id-1")
+    rr_body = build_doc(version_number, "rr-set-id-1", RR_BODY)
 
     _manifest_key, manifest, persistence_id = send_input_files(
         s3_client,
@@ -209,7 +247,7 @@ def test_process_manifest_entry_with_unrefined_pair(
     version_number = 1
 
     eicr_body = build_doc(version_number, eicr_set_id)
-    rr_body = build_doc(version_number, "rr-set-id-1")
+    rr_body = build_doc(version_number, "rr-set-id-1", RR_BODY)
 
     _manifest_key, manifest, persistence_id = send_input_files(
         s3_client,
@@ -264,7 +302,7 @@ def test_process_manifest_entry_with_remainder_rr(
     version_number = 1
 
     eicr_body = build_doc(version_number, eicr_set_id)
-    rr_body = build_doc(version_number, "rr-set-id-1")
+    rr_body = build_doc(version_number, "rr-set-id-1", RR_BODY)
 
     _manifest_key, manifest, persistence_id = send_input_files(
         s3_client,
@@ -347,7 +385,7 @@ def test_process_sqs_record_with_eicr_diff(
         """,
     )
 
-    rr_body_1 = build_doc(version_number=1, set_id=rr_set_id)
+    rr_body_1 = build_doc(version_number=1, set_id=rr_set_id, body=RR_BODY)
 
     manifest_key_1, manifest_1, persistence_id_1 = send_input_files(
         s3_client,
@@ -385,7 +423,7 @@ def test_process_sqs_record_with_eicr_diff(
             </component>
         """,
     )
-    rr_body_2 = build_doc(version_number=2, set_id=rr_set_id)
+    rr_body_2 = build_doc(version_number=2, set_id=rr_set_id, body=RR_BODY)
 
     manifest_key_2, manifest_2, persistence_id_2 = send_input_files(
         s3_client,
@@ -483,7 +521,7 @@ def test_process_sqs_record_writes_complete_error_manifest(
         input_files=[
             MockS3InputFile(
                 eicr_body=b"invalid XML",
-                rr_body=build_doc(1, "rr-set-id-1"),
+                rr_body=build_doc(1, "rr-set-id-1", RR_BODY),
                 set_id="eicr-set-id-1",
                 version_number=1,
             )
