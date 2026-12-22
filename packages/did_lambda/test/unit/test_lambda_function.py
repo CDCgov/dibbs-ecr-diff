@@ -20,6 +20,7 @@ from did_lambda.telemetry_helpers import (
     make_persistence_id_with_index,
 )
 from did_lambda.utils import ApplicationError, InfraError
+from lxml import etree
 
 from .helpers import (
     emitted_metrics,
@@ -28,7 +29,6 @@ from .helpers import (
 )
 
 SENSITIVE_TEST_VALUES = (
-    "set-id",
     "document-id",
     "s3://bucket/patient.xml",
     "<ClinicalDocument>secret</ClinicalDocument>",
@@ -278,7 +278,7 @@ def test_process_sqs_record_preserves_completion_manifest_schema(
             {
                 "eicr": "DIDOutputV2/2026/id/jurisdiction/eicr.xml",
                 "rr": "DIDOutputV2/2026/id/jurisdiction/rr.xml",
-                "setId": "set-id",
+                "setId": "input-set-id",
                 "versionNumber": 1,
                 "jurisdictions": ["TX"],
                 "eicr_diff_output": None,
@@ -456,7 +456,6 @@ def test_process_sqs_record_logs_completed_document_and_reported_changes(
     logged_fields = repr([vars(record) for record in doc_logs + change_logs])
     assert "radioactive-condition-code" not in logged_fields
     assert "document-id" not in logged_fields
-    assert "set-id" not in logged_fields
     assert "[1]" not in logged_fields
 
 
@@ -465,10 +464,18 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = make_entry()
-    eicr_root = object()
+    eicr_root = etree.fromstring(
+        b"""
+        <ClinicalDocument xmlns="urn:hl7-org:v3">
+            <setId root="output-set-id"/>
+        </ClinicalDocument>
+        """
+    )
     eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     augmentation_run = object()
+    input_set_id = "set-id"
+    output_set_id = "output-set-id"
     jursidiction_condition_codes = {
         "JUR1": {"27836007", "840539006"},
         "JUR2": {"840539006"},
@@ -506,14 +513,17 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     assert result.output_file == DIDOutputFile(
         eicr="DIDOutputV2/2026/id/jurisdiction/eicr.xml",
         rr="DIDOutputV2/2026/id/jurisdiction/rr.xml",
-        setId="set-id",
+        setId=input_set_id,
         versionNumber=1,
         jurisdictions=["TX"],
         is_actionable=True,
     )
     assert result.changes == ()
+
     assert result.telemetry == DocumentTelemetry(
         persistence_id_with_index=make_persistence_id_with_index("2026/id", 0),
+        input_set_id=input_set_id,
+        output_set_id=output_set_id,
         version_number=1,
         encounter_type="ambulatory",
         jurisdiction_condition_codes={
@@ -537,7 +547,7 @@ def test_process_manifest_entry_returns_only_after_entry_writes_succeed(
     storage_record = put_eicr_record.call_args.args[0]
     assert isinstance(storage_record, EICRStorageRecord)
     assert storage_record.model_dump(exclude={"processedAt"}) == {
-        "setId": "set-id",
+        "setId": input_set_id,
         "versionNumber": 1,
         "s3Key": entry.eicr,
         "s3KeyRR": entry.rr,
@@ -552,7 +562,14 @@ def test_process_manifest_entry_counts_reported_changes_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = make_entry()
-    eicr_tree = SimpleNamespace(getroot=lambda: object())
+    eicr_root = etree.fromstring(
+        b"""
+        <ClinicalDocument xmlns="urn:hl7-org:v3">
+            <setId root="output-set-id"/>
+        </ClinicalDocument>
+        """
+    )
+    eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     rr_tree = object()
     before_tree = object()
     changes = (
@@ -605,7 +622,14 @@ def test_process_manifest_entry_propagates_final_write_failure(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     entry = make_entry()
-    eicr_tree = SimpleNamespace(getroot=lambda: object())
+    eicr_root = etree.fromstring(
+        b"""
+        <ClinicalDocument xmlns="urn:hl7-org:v3">
+            <setId root="output-set-id"/>
+        </ClinicalDocument>
+        """
+    )
+    eicr_tree = SimpleNamespace(getroot=lambda: eicr_root)
     monkeypatch.setattr(lambda_module, "get_before_actionable_record", lambda *_: None)
     monkeypatch.setattr(
         lambda_module,

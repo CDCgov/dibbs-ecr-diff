@@ -11,6 +11,12 @@ jobs:
   run-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        entry_authors_enabled: ["true", "false"]
+    env:
+      DID_ENTRY_AUTHORS_ENABLED: ${{ matrix.entry_authors_enabled }}
 
     steps:
       - name: Checkout code

@@ -3,7 +3,9 @@ from syrupy import SnapshotAssertion
 from e2e.helpers import FIXTURE_DIR, Pair, Uploader, UploadType
 
 
-def test_unrefined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> None:
+def test_unrefined_pairs(
+    uploader: Uploader, snapshot: SnapshotAssertion, entry_authors_enabled: bool
+) -> None:
     """Unrefined eICRs test case."""
     # upload first unrefined eicr
     _, complete_manifest_1, _ = uploader.send_manifest(
@@ -45,13 +47,15 @@ def test_unrefined_pairs(uploader: Uploader, snapshot: SnapshotAssertion) -> Non
 
     # snapshot assertions
     assert uploader.read_object(complete_manifest_1.key) == snapshot(name="manifest_1")
-    for index, type, object_key in complete_manifest_1.iter_output_keys():
-        assert uploader.read_object(object_key) == snapshot(
-            name=f"manifest_1_file_{index}_{type}"
-        )
+
+    for index, file_type, object_key in complete_manifest_1.iter_output_keys():
+        content = uploader.read_for_snapshot(object_key, file_type)
+        assert content == snapshot(name=f"manifest_1_file_{index}_{file_type}")
 
     assert uploader.read_object(complete_manifest_2.key) == snapshot(name="manifest_2")
-    for index, type, object_key in complete_manifest_2.iter_output_keys():
-        assert uploader.read_object(object_key) == snapshot(
-            name=f"manifest_2_file_{index}_{type}"
+
+    for index, file_type, object_key in complete_manifest_2.iter_output_keys():
+        content = uploader.read_for_snapshot(
+            object_key, file_type, expect_entry_author=entry_authors_enabled
         )
+        assert content == snapshot(name=f"manifest_2_file_{index}_{file_type}")

@@ -33,6 +33,8 @@ def make_result(
     encounter_type: str = "ambulatory",
     jurisdiction_condition_codes: dict[str, set[str]] | None = None,
     version_number: int = 1,
+    input_set_id: str = "input-set-id",
+    output_set_id: str = "output-set-id",
 ) -> ManifestEntryResult:
     """Build a representative successful manifest-entry result."""
     condition_codes = (
@@ -45,7 +47,7 @@ def make_result(
         output_file=DIDOutputFile(
             eicr="DIDOutputV2/2026/id/jurisdiction/eicr.xml",
             rr="DIDOutputV2/2026/id/jurisdiction/rr.xml",
-            setId="set-id",
+            setId=input_set_id,
             versionNumber=version_number,
             jurisdictions=["TX"],
             is_actionable=True,
@@ -53,6 +55,8 @@ def make_result(
         changes=changes,
         telemetry=DocumentTelemetry(
             persistence_id_with_index="2026/id:0",
+            input_set_id=input_set_id,
+            output_set_id=output_set_id,
             version_number=version_number,
             jurisdiction_condition_codes=condition_codes,
             encounter_type=encounter_type,

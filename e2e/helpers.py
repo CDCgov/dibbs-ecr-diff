@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from dibbs_ecr.cda import HL7_NAMESPACE
+from dibbs_ecr.cda import HL7_NAMESPACE, HL7_NS
 from lxml import etree
 
 INPUT_PREFIX = "DIDInput/"
@@ -175,6 +175,38 @@ class Uploader:
         )
 
         return input_manifest, complete_manifest, persistence_id
+
+    def read_for_snapshot(
+        self, key: str, file_type: str, *, expect_entry_author: bool = False
+    ) -> str:
+        """Check this run's DiD body authors before excluding them from snapshots."""
+        content = self.read_object(key)
+
+        if file_type != "eicr":
+            return content
+
+        root = etree.fromstring(content.encode(), parser)
+
+        authors = root.xpath(
+            "./hl7:component/hl7:structuredBody//hl7:author["
+            "hl7:assignedAuthor/hl7:assignedAuthoringDevice/"
+            "hl7:softwareName[@code='document-differencing'] and "
+            "hl7:time/@value = /hl7:ClinicalDocument/hl7:effectiveTime/@value"
+            "]",
+            namespaces=HL7_NS,
+        )
+
+        if not expect_entry_author:
+            assert not authors, f"Unexpected DiD body author in {key}"
+            return content
+
+        assert authors, f"Missing DiD body author in {key}"
+        for author in authors:
+            author.getparent().remove(author)
+
+        return etree.tostring(
+            root, pretty_print=True, xml_declaration=True, encoding="utf-8"
+        ).decode()
 
     def _wait_for_manifest(self, key: str, persistence_id: str) -> ManifestMetadata:
         """Wait for a manifest and return its metadata."""
