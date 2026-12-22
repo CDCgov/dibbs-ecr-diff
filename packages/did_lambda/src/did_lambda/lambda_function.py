@@ -22,6 +22,7 @@ from core.augment import (
 from core.configurations import load_configuration
 from core.datetime_utils import get_current_datetime
 from core.models import Configuration
+from core.settings import get_entry_authors_enabled
 from core.xml_utils import _xpath_first_attribute_value
 from lxml import etree
 from lxml.etree import ElementTree
@@ -63,16 +64,6 @@ from .utils import (
 
 OUTPUT_PREFIX = os.environ.get("OUTPUT_PREFIX", "DIDOutputV2/")
 COMPLETE_PREFIX = os.environ.get("COMPLETE_PREFIX", "DIDCompleteV2/")
-
-
-def get_entry_authors_enabled() -> bool:
-    """Read whether this deployment should emit body-level authors."""
-    value = os.environ.get("DID_ENTRY_AUTHORS_ENABLED", "true").strip().lower()
-
-    if value not in {"true", "false"}:
-        raise ValueError("DID_ENTRY_AUTHORS_ENABLED must be 'true' or 'false'")
-
-    return value == "true"
 
 
 @cache

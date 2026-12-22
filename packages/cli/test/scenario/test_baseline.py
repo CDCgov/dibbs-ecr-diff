@@ -1,3 +1,4 @@
+import pytest
 from cli.main import run_diff
 from core.configurations import load_configuration
 from core.models import ChangeType, DiffingOptions
@@ -7,7 +8,13 @@ from e2e.helpers import FIXTURE_DIR, Pair
 from packages.cli.src.cli.main import DEFAULT_CONFIGURATION_FILE
 
 
-def test_baseline_refined_pairs_produce_expected_changes():
+@pytest.mark.parametrize(
+    ("setting", "expect_entry_authors"), [("true", True), ("false", False)]
+)
+def test_baseline_refined_pairs_produce_expected_changes(
+    monkeypatch: pytest.MonkeyPatch, setting: str, expect_entry_authors: bool
+):
+    monkeypatch.setenv("DID_ENTRY_AUTHORS_ENABLED", setting)
     file_1 = (Pair(eicr=f"{FIXTURE_DIR}/1_eICR.xml", rr=f"{FIXTURE_DIR}/1_RR.xml"),)
     file_2 = (Pair(eicr=f"{FIXTURE_DIR}/2_eICR.xml", rr=f"{FIXTURE_DIR}/2_RR.xml"),)
     file_3 = (Pair(eicr=f"{FIXTURE_DIR}/3_eICR.xml", rr=f"{FIXTURE_DIR}/3_RR.xml"),)
@@ -20,8 +27,17 @@ def test_baseline_refined_pairs_produce_expected_changes():
     )
     parser = etree.XMLParser(remove_blank_text=True, huge_tree=True)
     ns: dict[str, str] = {"hl7": "urn:hl7-org:v3"}
+    body_authors_xpath = (
+        "./hl7:component/hl7:structuredBody//hl7:author["
+        "hl7:assignedAuthor/hl7:assignedAuthoringDevice/"
+        "hl7:softwareName[@code='document-differencing']]"
+    )
 
     v1_vs_v2 = run_diff(opts=file_1_vs_file_2, config=default_config)
+    assert (
+        bool(v1_vs_v2.eicr_root.xpath(body_authors_xpath, namespaces=ns))
+        is expect_entry_authors
+    )
     assert len(v1_vs_v2.diff_output.changes) == 1
     change_v1_vs_v2 = v1_vs_v2.diff_output.changes[0]
     assert change_v1_vs_v2.changeType == ChangeType.UPDATED
@@ -41,6 +57,10 @@ def test_baseline_refined_pairs_produce_expected_changes():
         file2=file_3[0].eicr,
     )
     v2_vs_v3 = run_diff(opts=file_2_vs_file_3, config=default_config)
+    assert (
+        bool(v2_vs_v3.eicr_root.xpath(body_authors_xpath, namespaces=ns))
+        is expect_entry_authors
+    )
     assert len(v2_vs_v3.diff_output.changes) == 1
     change_v2_vs_v3 = v2_vs_v3.diff_output.changes[0]
 
@@ -78,3 +98,4 @@ def test_baseline_refined_pairs_produce_expected_changes():
     # should have no changes
     v3_vs_v4 = run_diff(opts=file_3_vs_file_4, config=default_config)
     assert len(v3_vs_v4.diff_output.changes) == 0
+    assert not v3_vs_v4.eicr_root.xpath(body_authors_xpath, namespaces=ns)
