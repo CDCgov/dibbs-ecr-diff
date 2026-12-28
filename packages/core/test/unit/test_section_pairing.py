@@ -217,15 +217,22 @@ def test_sections_pair_on_template_ids_when_every_section_id_is_regenerated():
         section(PLAN_OF_TREATMENT, section_id="a2", body=entry("obs-1", "9999-9")),
     )
 
-    result = diff(before, after)
-
     # The changed code is found inside Plan of Treatment (now the 2nd section),
     # which means the two Plan of Treatment sections were paired.
-    assert in_section(2, "/hl7:entry[1]/hl7:observation[1]/hl7:code[1]") in (
-        result["updated"] + result["added"]
-    )
-    assert f"{BODY}/hl7:component[1]" not in result["added"]
-    assert "/hl7:ClinicalDocument[1]/hl7:component[1]" not in result["added"]
+
+    assert diff(before, after) == {
+        "added": [
+            in_section(1, "/hl7:id[1]"),
+            in_section(2, "/hl7:entry[1]/hl7:observation[1]/hl7:code[1]"),
+            in_section(2, "/hl7:id[1]"),
+        ],
+        "updated": [],
+        "deleted": [
+            in_section(1, "/hl7:id[1]"),
+            in_section(1, "/hl7:entry[1]/hl7:observation[1]/hl7:code[1]"),
+            in_section(2, "/hl7:id[1]"),
+        ],
+    }
 
 
 def test_sections_pair_on_loinc_when_template_ids_are_replaced():
@@ -368,11 +375,11 @@ def test_patient_pairs_when_every_patient_id_changes():
     before = document(sections, header=patient(("mrn-1",), "19800101") + encounter())
     after = document(sections, header=patient(("mrn-NEW",), "19800102") + encounter())
 
-    result = diff(before, after)
-
-    assert f"{PATIENT_ROLE}/hl7:patient[1]/hl7:birthTime[1]" in result["updated"]
-    assert PATIENT_ROLE not in result["added"]
-    assert PATIENT_ROLE not in result["deleted"]
+    assert diff(before, after) == {
+        "added": [f"{PATIENT_ROLE}/hl7:id[1]"],
+        "updated": [f"{PATIENT_ROLE}/hl7:patient[1]/hl7:birthTime[1]"],
+        "deleted": [f"{PATIENT_ROLE}/hl7:id[1]"],
+    }
 
 
 def test_encounter_pairs_when_encounter_id_changes():
@@ -451,8 +458,8 @@ def test_example_v2_to_v3_with_one_regenerated_section_id_still_finds_follow_up_
     add_section_ids(before, SECTION_IDS)
     add_section_ids(after, {**SECTION_IDS, "Encounters": "sec-encounters-REGENERATED"})
 
-    result = diff(before, after)
-
-    assert "/hl7:ClinicalDocument[1]/hl7:component[1]" not in result["added"]
-    assert "/hl7:ClinicalDocument[1]/hl7:component[1]" not in result["deleted"]
-    assert FOLLOW_UP_VISIT in result["added"]
+    assert diff(before, after) == {
+        "added": [FOLLOW_UP_VISIT, in_section(1, "/hl7:id[1]")],
+        "updated": [],
+        "deleted": [in_section(1, "/hl7:id[1]")],
+    }
