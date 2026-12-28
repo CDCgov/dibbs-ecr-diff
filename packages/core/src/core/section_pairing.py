@@ -3,9 +3,10 @@
 Pairing rules, in order:
 
 1. Single units. The body (component/structuredBody), the patient
-(recordTarget/patientRole) and the encounter (componentOf/
+(recordTarget/patientRole), and the encounter (componentOf/
 encompassingEncounter) appear once per document, so they pair directly when
-there is exactly one on each side.
+there is exactly one on each side. Additionally matching a single section
+wrapper <component> should match the single section within that.
 
 2. Sections, at any depth, pair by a cascade of keys: section id, then the set
 of templateId roots, then the section code (LOINC). The key pairs only when it
@@ -44,6 +45,7 @@ SINGLE_UNIT_CHILDREN = {
     (RECORD_TARGET_TAG, PATIENT_ROLE_TAG),
     (COMPONENT_OF_TAG, ENCOMPASSING_ENCOUNTER_TAG),
     (COMPONENT_TAG, STRUCTURED_BODY_TAG),
+    (COMPONENT_TAG, SECTION_TAG),
 }
 
 
