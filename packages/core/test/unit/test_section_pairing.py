@@ -228,8 +228,8 @@ def test_sections_pair_on_template_ids_when_every_section_id_is_regenerated():
         ],
         "updated": [],
         "deleted": [
-            in_section(1, "/hl7:id[1]"),
             in_section(1, "/hl7:entry[1]/hl7:observation[1]/hl7:code[1]"),
+            in_section(1, "/hl7:id[1]"),
             in_section(2, "/hl7:id[1]"),
         ],
     }
@@ -459,7 +459,7 @@ def test_example_v2_to_v3_with_one_regenerated_section_id_still_finds_follow_up_
     add_section_ids(after, {**SECTION_IDS, "Encounters": "sec-encounters-REGENERATED"})
 
     assert diff(before, after) == {
-        "added": [FOLLOW_UP_VISIT, in_section(1, "/hl7:id[1]")],
+        "added": [FOLLOW_UP_VISIT, in_section(2, "/hl7:id[1]")],
         "updated": [],
-        "deleted": [in_section(1, "/hl7:id[1]")],
+        "deleted": [in_section(2, "/hl7:id[1]")],
     }
